@@ -219,6 +219,38 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   // JPG(기사용) · SVG(일러스트레이터 수정용) · JSON(다시 불러오기용)을 한 번에 받는다
   // ---------- 팝업 닫기 (닫는 움직임을 보여 준 뒤 닫음) ----------
+  // 팝업을 누른 버튼 바로 아래, 버튼 오른쪽 끝에 맞춰 연다
+  var GAP = 10, EDGE = 16;
+  function placeModal(d) {
+    var btn = d.__anchor; if (!btn || !d.open) return;
+    var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    d.style.maxHeight = ''; d.style.top = ''; d.style.bottom = '';
+    var w = d.offsetWidth, h = d.scrollHeight;
+    var right = Math.max(EDGE, vw - r.right);
+    if (vw - right - w < EDGE) right = Math.max(EDGE, vw - EDGE - w);   // 왼쪽으로 넘치면 화면 안으로
+    d.style.right = right + 'px';
+    var below = vh - r.bottom - GAP - EDGE, above = r.top - GAP - EDGE;
+    if (h <= below || below >= above) {   // 아래에 들어가면 아래, 아니면 더 넓은 쪽
+      d.style.top = (r.bottom + GAP) + 'px'; d.style.maxHeight = Math.max(200, below) + 'px'; d.classList.remove('up');
+    } else {
+      d.style.bottom = (vh - r.top + GAP) + 'px'; d.style.maxHeight = Math.max(200, above) + 'px'; d.classList.add('up');
+    }
+  }
+  function openModal(d, btn) {
+    d.__anchor = btn; d.classList.add('anchored');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    // 위아래 어디에도 다 안 들어가면(작은 화면), 버튼이 화면 위쪽에 오도록 페이지를 올린 뒤 그 아래에 연다
+    var r = btn.getBoundingClientRect(), vh = window.innerHeight, h = d.scrollHeight;
+    if (h > vh - r.bottom - GAP - EDGE && h > r.top - GAP - EDGE) {
+      var y = window.scrollY + r.top - EDGE;
+      document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, y);
+    }
+    placeModal(d);
+    document.documentElement.classList.add('modal-open');   // 열려 있는 동안 뒤 페이지 스크롤 잠금
+  }
+  window.addEventListener('resize', function () { document.querySelectorAll('dialog.modal[open]').forEach(placeModal); });
+  window.addEventListener('scroll', function () { document.querySelectorAll('dialog.modal[open]').forEach(placeModal); }, true);
+
   function closeModal(d) {
     if (!d.open || d.classList.contains('closing')) return;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -227,6 +259,7 @@
     setTimeout(function () { d.classList.remove('closing'); d.close(); }, 190);
   }
   document.querySelectorAll('dialog.modal').forEach(function (d) {
+    d.addEventListener('close', function () { if (!document.querySelector('dialog.modal[open]')) document.documentElement.classList.remove('modal-open'); });
     d.addEventListener('cancel', function (e) { e.preventDefault(); closeModal(d); });   // Esc도 같은 움직임으로
   });
 
@@ -235,7 +268,7 @@
     if (document.activeElement && mount.contains(document.activeElement)) document.activeElement.blur();   // 고치던 글자 반영
     var sz = outSize(), dlg = $('dlDialog');
     $('dlSize').textContent = '저장 크기 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px · 파일 이름 ' + fileBase();
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    openModal(dlg, saveBtn);
     track('download_open');
   }
   async function saveAs(kind, btn) {
@@ -396,7 +429,7 @@
     // 스킬 적용 방법 팝업
     var dlg = $('skillDialog');
     $('skillZip').addEventListener('click', function () { track('skill_download'); });
-    $('skillInfo').addEventListener('click', function () { track('skill_info_open'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+    $('skillInfo').addEventListener('click', function () { track('skill_info_open'); openModal(dlg, $('skillInfo')); });
     dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(dlg); }); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeModal(dlg); });   // 바깥(어두운 배경) 누르면 닫기
     // PC / 모바일 미리보기 전환
