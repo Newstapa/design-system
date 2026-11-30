@@ -218,33 +218,41 @@
   }
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   // JPG(기사용) · SVG(일러스트레이터 수정용) · JSON(다시 불러오기용)을 한 번에 받는다
-  async function save() {
-    if (document.activeElement && mount.contains(document.activeElement)) { document.activeElement.blur(); await wait(60); }   // 고치던 글자 반영 후 저장
+  // ---------- 다운로드 (팝업에서 JPG·SVG·JSON 하나씩) ----------
+  function openDownload() {
+    if (document.activeElement && mount.contains(document.activeElement)) document.activeElement.blur();   // 고치던 글자 반영
+    var sz = outSize(), dlg = $('dlDialog');
+    $('dlSize').textContent = '저장 크기 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px · 파일 이름 ' + fileBase();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    track('download_open');
+  }
+  async function saveAs(kind, btn) {
+    await wait(60);
     var frame = mount.firstElementChild; if (!frame) return;
     var spec; try { spec = extractJSON(specEl.value); } catch (e) { toast('JSON 형식 오류를 먼저 고쳐 주세요.'); return; }
-    saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
-    var base = fileBase(), done = [], fail = [];
-    var prev = scaler.style.transform; scaler.style.transform = 'none';   // 실제 크기에서 그린다
+    var label = btn.textContent; btn.disabled = true; btn.textContent = '저장 중…';
+    var base = fileBase(), name = base + '.' + kind, prev = scaler.style.transform;
+    scaler.style.transform = 'none';   // 실제 크기에서 그린다
     try {
-      var url = await htmlToImage.toJpeg(frame, { quality: tokens.canvas.quality / 100, pixelRatio: tokens.canvas.scale, backgroundColor: (tokens.color && tokens.color.background) || '#FFFFFF', cacheBust: false });
-      download(await (await fetch(url)).blob(), base + '.jpg'); done.push('JPG');
-    } catch (e) { fail.push('JPG(' + (e && e.message || e) + ')'); }
-    await wait(300);
-    try {
-      download(new Blob([NTExport.toSVG(frame, tokens.canvas.scale)], { type: 'image/svg+xml' }), base + '.svg'); done.push('SVG');
-    } catch (e) { fail.push('SVG(' + (e && e.message || e) + ')'); }
-    await wait(300);
-    try {
-      var outSpec = JSON.parse(JSON.stringify(spec));
-      if (outSpec.type === 'image' && window.NT_IMAGES && window.NT_IMAGES[outSpec.image]) outSpec.image = window.NT_IMAGES[outSpec.image];   // 다시 불러올 수 있게 이미지를 JSON 안에 담는다
-      download(new Blob([JSON.stringify(outSpec, null, 2) + '\n'], { type: 'application/json' }), base + '.json'); done.push('JSON');
-    } catch (e) { fail.push('JSON(' + (e && e.message || e) + ')'); }
+      if (kind === 'jpg') {
+        var url = await htmlToImage.toJpeg(frame, { quality: tokens.canvas.quality / 100, pixelRatio: tokens.canvas.scale, backgroundColor: (tokens.color && tokens.color.background) || '#FFFFFF', cacheBust: false });
+        download(await (await fetch(url)).blob(), name);
+      } else if (kind === 'svg') {
+        download(new Blob([NTExport.toSVG(frame, tokens.canvas.scale)], { type: 'image/svg+xml' }), name);
+      } else {
+        var outSpec = JSON.parse(JSON.stringify(spec));
+        if (outSpec.type === 'image' && window.NT_IMAGES && window.NT_IMAGES[outSpec.image]) outSpec.image = window.NT_IMAGES[outSpec.image];   // 다시 불러올 수 있게 이미지를 JSON 안에 담는다
+        download(new Blob([JSON.stringify(outSpec, null, 2) + '\n'], { type: 'application/json' }), name);
+      }
+      var sz = outSize();
+      track('graphic_download', { file_format: kind, graphic_type: spec.type, accent: spec.accent || 'orange', image_height: sz.h, has_title: spec.title ? 'yes' : 'no' });
+      toast('저장했습니다: ' + name);
+    } catch (e) {
+      track('download_error', { file_format: kind, graphic_type: spec.type, detail: String(e && e.message || e).slice(0, 90) });
+      toast(kind.toUpperCase() + ' 저장 실패: ' + (e && e.message || e));
+    }
     scaler.style.transform = prev;
-    var sz = outSize();
-    if (done.length) track('graphic_download', { graphic_type: spec.type, accent: spec.accent || 'orange', files: done.join(','), image_height: sz.h, has_title: spec.title ? 'yes' : 'no' });
-    if (fail.length) track('download_error', { graphic_type: spec.type, detail: fail.join(',').slice(0, 90) });
-    toast(fail.length ? '일부 저장 실패: ' + fail.join(', ') : '저장했습니다: ' + base + ' (' + done.join('·') + ', 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px)');
-    saveBtn.disabled = false; saveBtn.textContent = '다운로드';
+    btn.disabled = false; btn.textContent = label;
   }
 
   async function copyText(txt) {
@@ -359,7 +367,11 @@
     sel.addEventListener('change', function () { loadExample(sel.value); });
     specEl.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 300); });
     specEl.addEventListener('paste', function () { pendingPaste = true; });
-    saveBtn.addEventListener('click', save);
+    saveBtn.addEventListener('click', openDownload);
+    var dl = $('dlDialog');
+    dl.querySelectorAll('[data-dl]').forEach(function (b) { b.addEventListener('click', function () { saveAs(b.getAttribute('data-dl'), b); }); });
+    dl.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dl.close(); }); });
+    dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); });
     $('saveLogo').addEventListener('click', async function () {
       try { download(await (await fetch(BASE + 'assets/newstapa-logo.svg')).blob(), 'newstapa-logo.svg'); toast('뉴스타파 로고 SVG를 저장했습니다.'); track('logo_svg_download'); }
       catch (e) { toast('로고 저장 실패: ' + (e && e.message || e)); }

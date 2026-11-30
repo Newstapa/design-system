@@ -29,8 +29,8 @@ function gtag(){ dataLayer.push(arguments); }
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://newstapa.github.io/design-system/web/og-image.png">
-<link rel="stylesheet" href="../engine/nt-graphic.css?v=0.18.0">
-<link rel="stylesheet" href="app.css?v=0.18.0">
+<link rel="stylesheet" href="../engine/nt-graphic.css?v=0.18.1">
+<link rel="stylesheet" href="app.css?v=0.18.1">
 </head>
 <body>
 <script>try { if (sessionStorage.getItem('nt-admin') === '1') { document.body.classList.add('admin'); document.title = 'Tapa Chart Pro · 뉴스타파'; } } catch (e) {}</script>
@@ -104,7 +104,7 @@ function gtag(){ dataLayer.push(arguments); }
       </div>
       <div class="row-btns">
         <button id="saveLogo" class="btn ghost" type="button" title="그래픽 오른쪽 위에 들어가는 뉴스타파 로고(벡터)">로고 SVG</button>
-        <button id="save" class="btn primary" disabled title="JPG(기사용), SVG(일러스트레이터 수정용), JSON(다시 불러오기용)을 한 번에 받습니다">다운로드</button>
+        <button id="save" class="btn primary" disabled title="JPG·SVG·JSON 중 골라서 받습니다">다운로드</button>
       </div>
     </div>
     <div id="stage" class="stage">
@@ -127,6 +127,32 @@ function gtag(){ dataLayer.push(arguments); }
     </div>
   </section>
 </main>
+
+<dialog id="dlDialog" class="modal modal-dl" aria-labelledby="dlDialogTitle">
+  <div class="modal-head">
+    <h2 id="dlDialogTitle">다운로드</h2>
+    <button class="icon-btn" type="button" data-close aria-label="닫기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p class="dl-size" id="dlSize"></p>
+    <ul class="dl-list">
+      <li>
+        <div class="dl-txt"><b>JPG</b><span>기사에 바로 넣는 이미지</span></div>
+        <button class="btn primary" type="button" data-dl="jpg">JPG 받기</button>
+      </li>
+      <li>
+        <div class="dl-txt"><b>SVG</b><span>일러스트레이터에서 글자·도형을 고칠 때</span></div>
+        <button class="btn outline" type="button" data-dl="svg">SVG 받기</button>
+      </li>
+      <li>
+        <div class="dl-txt"><b>JSON</b><span>나중에 Tapa Chart에 다시 붙여넣어 고칠 때</span></div>
+        <button class="btn outline" type="button" data-dl="json">JSON 받기</button>
+      </li>
+    </ul>
+  </div>
+</dialog>
 
 <dialog id="skillDialog" class="modal" aria-labelledby="skillDialogTitle">
   <div class="modal-head">
@@ -162,9 +188,9 @@ function gtag(){ dataLayer.push(arguments); }
 <div id="toast" class="toast" role="status"></div>
 
 <script src="vendor/html-to-image.js"></script>
-<script src="../engine/nt-graphic.js?v=0.18.0"></script>
-<script src="../engine/nt-export-svg.js?v=0.18.0"></script>
-<script src="tuner.js?v=0.18.0"></script>
-<script src="app.js?v=0.18.0"></script>
+<script src="../engine/nt-graphic.js?v=0.18.1"></script>
+<script src="../engine/nt-export-svg.js?v=0.18.1"></script>
+<script src="tuner.js?v=0.18.1"></script>
+<script src="app.js?v=0.18.1"></script>
 </body>
 </html>

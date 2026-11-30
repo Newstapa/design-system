@@ -1,5 +1,10 @@
 # 변경 내역
 
+## 0.18.1 — 2026-11-30
+
+- 다운로드: 버튼을 누르면 세 파일을 한꺼번에 받는 대신 팝업을 띄움. 저장 크기·파일 이름과 함께 JPG(기사용)·SVG(일러스트레이터 수정용)·JSON(다시 불러오기용)을 각각 받기
+- 통계: download_open 추가, graphic_download에 file_format(jpg·svg·json)
+
 ## 0.18.0 — 2026-11-30
 
 - Tapa Chart에 Google Analytics 4(G-BRSV6H268C) 연결. 로컬 주소(localhost 등)에서는 보내지 않음(`?ga=1`로 강제 가능)
