@@ -20,6 +20,9 @@ body { -webkit-font-smoothing: antialiased; }
   color: var(--ink);
   word-break: keep-all;
   overflow-wrap: break-word;
+  /* 바깥(기사 미리보기 등)의 글자 설정이 스며들지 않게 기준값을 고정: 어디서 그려도 같은 크기로 나온다 */
+  font-size: 16px; line-height: normal; letter-spacing: normal; font-weight: 400; font-style: normal;
+  text-align: left; text-transform: none; text-indent: 0; white-space: normal;
 }
 .nt-logo { position: absolute; }
 .nt-header { padding-right: calc(130px * var(--u)); }

@@ -279,9 +279,17 @@
     var frame = mount.firstElementChild; if (!frame) return;
     var spec; try { spec = extractJSON(specEl.value); } catch (e) { toast('JSON 형식 오류를 먼저 고쳐 주세요.'); return; }
     var label = btn.textContent; btn.disabled = true; btn.textContent = '저장 중…';
-    var base = fileBase(), name = base + '.' + kind, prev = scaler.style.transform;
-    scaler.style.transform = 'none';   // 실제 크기에서 그린다
+    var base = fileBase(), name = base + '.' + kind;
+    // 화면의 미리보기는 그대로 두고, 화면 밖에 원본 크기 복사본을 만들어 그것으로 저장한다 (미리보기가 커졌다 작아지는 깜빡임 방지)
+    var host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;left:-100000px;top:0;pointer-events:none;';
+    var shot = frame.cloneNode(true); shot.removeAttribute('id');
+    shot.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
+    host.appendChild(shot); document.body.appendChild(host);
     try {
+      await Promise.all(Array.prototype.map.call(shot.querySelectorAll('img'), function (im) { return im.decode ? im.decode().catch(function () {}) : null; }));
+      frame = shot;
       if (kind === 'jpg') {
         var url = await htmlToImage.toJpeg(frame, { quality: tokens.canvas.quality / 100, pixelRatio: tokens.canvas.scale, backgroundColor: (tokens.color && tokens.color.background) || '#FFFFFF', cacheBust: false });
         download(await (await fetch(url)).blob(), name);
@@ -299,7 +307,7 @@
       track('download_error', { file_format: kind, graphic_type: spec.type, detail: String(e && e.message || e).slice(0, 90) });
       toast(kind.toUpperCase() + ' 저장 실패: ' + (e && e.message || e));
     }
-    scaler.style.transform = prev;
+    host.remove();
     btn.disabled = false; btn.textContent = label;
   }
 
