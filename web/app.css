@@ -77,16 +77,15 @@ button.pill-link { font-family: inherit; line-height: inherit; border: 0; cursor
 .modal[open]::backdrop { animation: backdropIn .28s ease-out both; }
 .modal.closing { animation: modalOut .2s ease-in both; }
 .modal.closing::backdrop { animation: backdropOut .2s ease-in both; }
-@keyframes modalIn { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes modalOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) scale(.985); } }
-/* 버튼 기준 위치: 버튼 아래, 오른쪽 끝 맞춤 (top·right는 app.js가 계산) */
-html { scrollbar-gutter: stable; }   /* 팝업이 스크롤을 잠가도 화면 폭이 흔들리지 않게 */
+@keyframes modalIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes modalOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.97); } }
+/* 버튼 기준 위치: 버튼 자리에서 펼침, 오른쪽 끝 맞춤 (top·right는 app.js가 계산) */
 html.modal-open { overflow: hidden; }
 .modal.anchored { position: fixed; margin: 0; inset: auto; transform-origin: top right; }
 .modal.anchored.up { transform-origin: bottom right; animation-name: modalInUp; }
 .modal.anchored.up.closing { animation-name: modalOutUp; }
-@keyframes modalInUp { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes modalOutUp { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes modalInUp { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes modalOutUp { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(.97); } }
 @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .modal[open], .modal[open]::backdrop, .modal.closing, .modal.closing::backdrop { animation: none; } }

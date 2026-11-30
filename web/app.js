@@ -219,8 +219,8 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   // JPG(기사용) · SVG(일러스트레이터 수정용) · JSON(다시 불러오기용)을 한 번에 받는다
   // ---------- 팝업 닫기 (닫는 움직임을 보여 준 뒤 닫음) ----------
-  // 팝업을 누른 버튼 바로 아래, 버튼 오른쪽 끝에 맞춰 연다
-  var GAP = 10, EDGE = 16;
+  // 팝업을 누른 버튼 자리에서, 버튼 오른쪽 끝에 맞춰 연다
+  var EDGE = 16;
   function placeModal(d) {
     var btn = d.__anchor; if (!btn || !d.open) return;
     var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -229,24 +229,27 @@
     var right = Math.max(EDGE, vw - r.right);
     if (vw - right - w < EDGE) right = Math.max(EDGE, vw - EDGE - w);   // 왼쪽으로 넘치면 화면 안으로
     d.style.right = right + 'px';
-    var below = vh - r.bottom - GAP - EDGE, above = r.top - GAP - EDGE;
-    if (h <= below || below >= above) {   // 아래에 들어가면 아래, 아니면 더 넓은 쪽
-      d.style.top = (r.bottom + GAP) + 'px'; d.style.maxHeight = Math.max(200, below) + 'px'; d.classList.remove('up');
+    var dx = d.getBoundingClientRect().right - r.right;   // 스크롤바 자리 등으로 생긴 차이를 실제로 재서 맞춘다
+    if (Math.abs(dx) > 0.5 && vw - (right + dx) - w >= EDGE - 0.5) { right += dx; d.style.right = right + 'px'; }
+    // 팝업 위쪽을 버튼 위쪽에 맞춰 버튼 자리에서 바로 펼친다. 아래가 모자라면 팝업 아래쪽을 버튼 아래쪽에 맞춰 위로 펼친다
+    var below = vh - r.top - EDGE, above = r.bottom - EDGE;
+    if (h <= below || below >= above) {
+      d.style.top = r.top + 'px'; d.style.maxHeight = Math.max(200, below) + 'px'; d.classList.remove('up');
     } else {
-      d.style.bottom = (vh - r.top + GAP) + 'px'; d.style.maxHeight = Math.max(200, above) + 'px'; d.classList.add('up');
+      d.style.bottom = (vh - r.bottom) + 'px'; d.style.maxHeight = Math.max(200, above) + 'px'; d.classList.add('up');
     }
   }
   function openModal(d, btn) {
     d.__anchor = btn; d.classList.add('anchored');
+    document.documentElement.classList.add('modal-open');   // 열려 있는 동안 뒤 페이지 스크롤 잠금 (위치를 재기 전에 먼저)
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
     // 위아래 어디에도 다 안 들어가면(작은 화면), 버튼이 화면 위쪽에 오도록 페이지를 올린 뒤 그 아래에 연다
     var r = btn.getBoundingClientRect(), vh = window.innerHeight, h = d.scrollHeight;
-    if (h > vh - r.bottom - GAP - EDGE && h > r.top - GAP - EDGE) {
+    if (h > vh - r.top - EDGE && h > r.bottom - EDGE) {
       var y = window.scrollY + r.top - EDGE;
-      document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, y);
+      var root = document.documentElement; root.classList.remove('modal-open'); root.style.scrollBehavior = 'auto'; window.scrollTo(0, y); root.classList.add('modal-open');
     }
     placeModal(d);
-    document.documentElement.classList.add('modal-open');   // 열려 있는 동안 뒤 페이지 스크롤 잠금
   }
   window.addEventListener('resize', function () { document.querySelectorAll('dialog.modal[open]').forEach(placeModal); });
   window.addEventListener('scroll', function () { document.querySelectorAll('dialog.modal[open]').forEach(placeModal); }, true);
