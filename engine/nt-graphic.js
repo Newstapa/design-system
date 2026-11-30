@@ -139,7 +139,7 @@
     var plotW = W - labelW - valueW - (min < 0 ? valueW : 0);
     var x0 = labelW + (min < 0 ? valueW : 0);
     var scale = function (v) { return (v - min) / (max - min || 1) * plotW; };
-    var barH_ = spec.barHeight || u(30), gap = u(18), y = 0, rows = [];
+    var barH_ = spec.barHeight || u(30), gap = u(26), y = 0, rows = [];
     data.forEach(function (d, i) {
       var lh = labelLines[i].length * ls * 1.32, rowH = Math.max(barH_, lh); rows.push({ y: y, h: rowH }); y += rowH + gap;
     });
