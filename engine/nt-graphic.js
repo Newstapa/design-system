@@ -160,8 +160,9 @@
   function barV(spec, body, data, dec, suf) {
     var n = data.length, vals = data.map(function (d) { return d.value; });
     var min = Math.min(0, Math.min.apply(null, vals)), max = Math.max(0, Math.max.apply(null, vals));
-    var showAxis = spec.showAxis != null ? spec.showAxis : n > 12;
-    var ticks = niceTicks(min, max, 5); min = Math.min(min, ticks[0]); if (showAxis) max = ticks[ticks.length - 1];
+    // 세로 막대는 기본으로 y축 눈금과 연한 가로 격자선을 그린다 ("showAxis": false면 끔)
+    var showAxis = spec.showAxis != null ? spec.showAxis : true;
+    var ticks = niceTicks(min, max, 5); min = Math.min(min, ticks[0]); if (showAxis) max = Math.max(max, ticks[ticks.length - 1]);
     var axisW = showAxis ? Math.max.apply(null, ticks.map(function (t) { return measure(fmt(t, 0), F.axis.size); })) + u(14) : 0;
     var topPad = F.dataLabel.size * 1.8, plotH = spec.plotHeight || u(400), plotW = W - axisW, band = plotW / n, bw = Math.min(band * 0.62, u(84));
     var lsz = F.label.size - 1;
@@ -176,14 +177,14 @@
     var sy = function (v) { return topPad + plotH - (v - min) / (max - min || 1) * plotH; };
     if (showAxis) ticks.forEach(function (t) {
       if (t < min || t > max) return;
-      svg.appendChild(s('line', { x1: axisW, x2: W, y1: sy(t), y2: sy(t), stroke: GRID, 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
+      if (t !== 0) svg.appendChild(s('line', { x1: axisW, x2: W, y1: sy(t), y2: sy(t), stroke: C.grid || GRID, 'stroke-width': u(1.2) }));   // 막대 뒤 연한 격자선
       txt(svg, axisW - u(12), sy(t), fmt(t, 0), { anchor: 'end', size: F.axis.size, fill: C.subtext });
     });
     data.forEach(function (d, i) {
       var hl = isHL(spec, d.label, d), cx = axisW + band * i + band / 2;
       var ya = sy(Math.max(0, d.value)), yb = sy(Math.min(0, d.value));
       svg.appendChild(s('rect', { x: cx - bw / 2, y: ya, width: bw, height: Math.max(1, yb - ya), fill: hl ? C.point : C.base }));
-      if (!showAxis || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
+      if (n <= 12 || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
       if (i % every === 0 || i === n - 1 && every === 1) labelLines[i].forEach(function (l, k) {
         txt(svg, cx, topPad + plotH + lsz * 1.4 + k * lsz * 1.3, l, { anchor: 'middle', size: every === 1 ? F.label.size - 1 : F.axis.size, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text });
       });
