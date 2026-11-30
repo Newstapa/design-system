@@ -16,7 +16,7 @@
 ## 0.19.0 — 2026-11-30
 
 - 세로 막대: y축 눈금과 막대 뒤 연한 가로 격자선을 기본으로 그림(`showAxis: false`로 끔). 막대 12개 이하는 모든 값 표시
-- 격자선 색 `color.grid` #E8E8E8 → #DCDCDC (배경 #F8F8F8 위에서 보이도록)
+- 격자선 색 `color.grid` #E8E8E8 → #DCDCDC (배경 #f6f6f7 위에서 보이도록)
 
 ## 0.18.8 — 2026-11-30
 
@@ -58,12 +58,12 @@
 
 - Tapa Chart에 Google Analytics 4(G-BRSV6H268C) 연결. 로컬 주소(localhost 등)에서는 보내지 않음(`?ga=1`로 강제 가능)
 - 사용 통계 이벤트 (모두 designer_mode: yes/no 포함)
-  - copy_prompt, copy_full_guide: 요청문·전체 지침 복사
-  - json_paste(graphic_type, warnings), json_error, render_error, designer_only_blocked: JSON 붙여넣은 결과
-  - graphic_download(graphic_type, accent, files, image_height, has_title), download_error
-  - image_upload(method: button/drop, file_type), example_load(example_name), accent_change(accent)
-  - inline_edit(field, graphic_type), article_text_edit(세션당 1번), preview_view(pc/mobile), logo_svg_download
-  - skill_info_open, skill_download, designer_mode(on/off), tuner_copy
+    - copy_prompt, copy_full_guide: 요청문·전체 지침 복사
+    - json_paste(graphic_type, warnings), json_error, render_error, designer_only_blocked: JSON 붙여넣은 결과
+    - graphic_download(graphic_type, accent, files, image_height, has_title), download_error
+    - image_upload(method: button/drop, file_type), example_load(example_name), accent_change(accent)
+    - inline_edit(field, graphic_type), article_text_edit(세션당 1번), preview_view(pc/mobile), logo_svg_download
+    - skill_info_open, skill_download, designer_mode(on/off), tuner_copy
 
 ## 0.17.1 — 2026-11-27
 
@@ -73,9 +73,9 @@
 ## 0.17.0 — 2026-11-27
 
 - 새 유형 **이미지**(`type: "image"`): 사진·캡처를 뉴스타파 틀(위 가로선, 로고, 출처)에 넣기
-  - 제목이 없으면 로고를 이미지 오른쪽 위에 흰색으로(`logoColor: "black"` 가능), 제목이 있으면 평소 자리
-  - Tapa Chart: '이미지 넣기' 버튼과 미리보기 끌어다 놓기. 다운로드 JSON에 사진을 담아 다시 불러오기 가능
-  - render.py: JSON 파일 기준 로컬 이미지 경로 지원, 이미지가 다 읽힌 뒤 저장
+    - 제목이 없으면 로고를 이미지 오른쪽 위에 흰색으로(`logoColor: "black"` 가능), 제목이 있으면 평소 자리
+    - Tapa Chart: '이미지 넣기' 버튼과 미리보기 끌어다 놓기. 다운로드 JSON에 사진을 담아 다시 불러오기 가능
+    - render.py: JSON 파일 기준 로컬 이미지 경로 지원, 이미지가 다 읽힌 뒤 저장
 - SVG 저장: CSS 필터(흰 로고)를 반영하고, 로고가 이미지 위에 그려지도록 순서 조정
 
 ## 0.16.4 — 2026-11-27
@@ -99,9 +99,9 @@
 ## 0.16.0 — 2026-11-27
 
 - 새 유형 **텍스트 강조**(`type: "text"`): 차트 없는 안내문·수칙·핵심 문장용
-  - 제목을 1.3배로 크게, 내용은 흰 상자(`color.surface`) 안에 도입 문장(lead) → 번호 목록(items) → 맺음 문장(closing)
-  - 문장 속 `**강조**`는 굵게 + 옅은 주황 형광펜, 강조 항목은 번호가 주황
-  - 사내 안내문처럼 출처가 없으면 source 생략 가능
+    - 제목을 1.3배로 크게, 내용은 흰 상자(`color.surface`) 안에 도입 문장(lead) → 번호 목록(items) → 맺음 문장(closing)
+    - 문장 속 `**강조**`는 굵게 + 옅은 주황 형광펜, 강조 항목은 번호가 주황
+    - 사내 안내문처럼 출처가 없으면 source 생략 가능
 - json-spec·guide·SKILL.md·custom-instructions에 추가, 예시 `examples/text.json`, Tapa Chart 예시 목록과 디자인 조정('텍스트 강조 상자' 색)에 추가
 
 ## 0.15.0 — 2026-11-27
@@ -162,8 +162,8 @@
 ## 0.13.0 — 2026-11-27
 
 - 웹 렌더러 디자이너 모드: '디자인 조정' 탭, '디자인 가이드'·'GitHub' 버튼을 기본으로 숨김
-  - 왼쪽 위 뉴스타파 로고를 2초 길게 누르면 켜고 끔(로고 둘레 게이지가 차오름, 중간에 떼면 취소). 브라우저에 기억됨
-  - 꺼져 있으면 JSON 화면만 보이고, 디자인 조정에서 바꾼 값도 적용하지 않음
+    - 왼쪽 위 뉴스타파 로고를 2초 길게 누르면 켜고 끔(로고 둘레 게이지가 차오름, 중간에 떼면 취소). 브라우저에 기억됨
+    - 꺼져 있으면 JSON 화면만 보이고, 디자인 조정에서 바꾼 값도 적용하지 않음
 
 ## 0.12.2 — 2026-11-27
 
@@ -177,9 +177,9 @@
 
 - AI로 만드는 유형을 가로·세로 막대, 꺾은선, 원그래프, 표, 숫자 카드(+표)로 줄임
 - 누적 비율 막대, 묶음·양방향 막대(+/− 값이 섞인 막대 포함), 기울기, 화살표 점, 지도, 타임라인은 디자이너에게 넘김
-  - 엔진·render.py·웹 렌더러가 이 유형을 그리지 않고 "디자이너에게 문의해 주세요" 안내를 띄움
-  - json-spec·guide·draw-yourself·custom-instructions·SKILL.md에서 형식을 빼고 안내 문구를 넣음
-  - 해당 예시 JSON 6개 삭제, 웹 렌더러 예시 목록에서도 제외
+    - 엔진·render.py·웹 렌더러가 이 유형을 그리지 않고 "디자이너에게 문의해 주세요" 안내를 띄움
+    - json-spec·guide·draw-yourself·custom-instructions·SKILL.md에서 형식을 빼고 안내 문구를 넣음
+    - 해당 예시 JSON 6개 삭제, 웹 렌더러 예시 목록에서도 제외
 - draw-yourself 체크리스트의 선·로고 값을 현재 기준(위 2px, 아래 없음, 로고 오른쪽 20px)으로 맞춤
 
 ## 0.11.6 — 2026-11-27
