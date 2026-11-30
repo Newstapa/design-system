@@ -73,7 +73,7 @@
 {"type":"bar","title":"…","data":[{"label":"항목A","value":51.5},{"label":"항목B","value":11.8}],"highlight":["항목A"],"sort":"desc","source":"…"}
 ```
 
-**bar 세로** — 위에 `"orientation":"vertical"` 추가. y축 눈금과 연한 가로 격자선이 기본으로 들어갑니다(`"showAxis": false`로 끌 수 있음). 단위는 `"unit"`으로 씁니다.
+**bar 세로** — 위에 `"orientation":"vertical"` 추가. y축 눈금과 연한 가로 격자선이 기본으로 들어갑니다(`"showAxis": false`로 끌 수 있음). 축이 있으면 막대 값에는 단위를 붙이지 않고 오른쪽 위 '단위: …'로만 보입니다(`valueSuffix`를 써도 자동으로 바뀜).
 
 **line**
 ```json

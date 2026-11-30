@@ -163,6 +163,9 @@
     // 세로 막대는 기본으로 y축 눈금과 연한 가로 격자선을 그린다 ("showAxis": false면 끔)
     var showAxis = spec.showAxis != null ? spec.showAxis : true;
     var ticks = niceTicks(min, max, 5); min = Math.min(min, ticks[0]); if (showAxis) max = Math.max(max, ticks[ticks.length - 1]);
+    // 축이 있으면 단위는 오른쪽 위 '단위: …' 하나로만 보이고, 막대 값에는 붙이지 않는다
+    var unitOnAxis = showAxis && suf && !spec.suffixAll;
+    if (unitOnAxis && !spec.unit) body.insertBefore(h('div', { class: 'nt-unit' }, '단위: ' + esc(String(suf).trim())), body.firstChild);
     var axisW = showAxis ? Math.max.apply(null, ticks.map(function (t) { return measure(fmt(t, 0), F.axis.size); })) + u(14) : 0;
     var topPad = F.dataLabel.size * 1.8, plotH = spec.plotHeight || u(400), plotW = W - axisW, band = plotW / n, bw = Math.min(band * 0.62, u(84));
     var lsz = F.label.size - 1;
@@ -184,7 +187,7 @@
       var hl = isHL(spec, d.label, d), cx = axisW + band * i + band / 2;
       var ya = sy(Math.max(0, d.value)), yb = sy(Math.min(0, d.value));
       svg.appendChild(s('rect', { x: cx - bw / 2, y: ya, width: bw, height: Math.max(1, yb - ya), fill: hl ? C.point : C.base }));
-      if (n <= 12 || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
+      if (n <= 12 || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, unitOnAxis ? '' : sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
       if (i % every === 0 || i === n - 1 && every === 1) labelLines[i].forEach(function (l, k) {
         txt(svg, cx, topPad + plotH + lsz * 1.4 + k * lsz * 1.3, l, { anchor: 'middle', size: every === 1 ? F.label.size - 1 : F.axis.size, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text });
       });
