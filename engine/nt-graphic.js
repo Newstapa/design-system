@@ -144,6 +144,12 @@
       var lh = labelLines[i].length * ls * 1.32, rowH = Math.max(barH_, lh); rows.push({ y: y, h: rowH }); y += rowH + gap;
     });
     var svgH = y - gap + 4, svg = svgRoot(W, svgH), zx = x0 + scale(0);
+    // 막대 뒤 연한 세로 격자선 (눈금 숫자 없이 선만, "grid": false면 끔)
+    if (spec.grid !== false) niceTicks(min, max, 5).forEach(function (t) {
+      if (t === 0 || t < min || t > max) return;
+      var gx = x0 + scale(t);
+      svg.appendChild(s('line', { x1: gx, x2: gx, y1: -4, y2: svgH, stroke: C.grid || GRID, 'stroke-width': u(1.2) }));
+    });
     data.forEach(function (d, i) {
       var r = rows[i], cy = r.y + r.h / 2, hl = isHL(spec, d.label, d);
       var xa = x0 + scale(Math.min(0, d.value)), xb = x0 + scale(Math.max(0, d.value));
