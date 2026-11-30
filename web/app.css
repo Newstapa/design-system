@@ -72,6 +72,16 @@ button.pill-link { font-family: inherit; line-height: inherit; border: 0; cursor
 .modal { margin: auto; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: var(--radius-card); background: var(--card); color: var(--text); box-shadow: 0 24px 64px rgba(16, 24, 40, 0.24); overflow: hidden; }
 .modal[open] { display: flex; flex-direction: column; }
 .modal::backdrop { background: rgba(16, 18, 22, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }   /* 다운로드·스킬 적용 방법 팝업 공통 */
+/* 팝업 열기: 배경은 서서히 어두워지고, 팝업은 아래에서 살짝 올라오며 나타남. 닫을 때는 반대로 */
+.modal[open] { animation: modalIn .32s cubic-bezier(.2, .9, .25, 1) both; }
+.modal[open]::backdrop { animation: backdropIn .28s ease-out both; }
+.modal.closing { animation: modalOut .2s ease-in both; }
+.modal.closing::backdrop { animation: backdropOut .2s ease-in both; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes modalOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px) scale(.985); } }
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .modal[open], .modal[open]::backdrop, .modal.closing, .modal.closing::backdrop { animation: none; } }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px 8px; }
 .modal-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .modal-head .icon-btn { width: 36px; height: 36px; }

@@ -218,6 +218,18 @@
   }
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   // JPG(기사용) · SVG(일러스트레이터 수정용) · JSON(다시 불러오기용)을 한 번에 받는다
+  // ---------- 팝업 닫기 (닫는 움직임을 보여 준 뒤 닫음) ----------
+  function closeModal(d) {
+    if (!d.open || d.classList.contains('closing')) return;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { d.close(); return; }
+    d.classList.add('closing');
+    setTimeout(function () { d.classList.remove('closing'); d.close(); }, 190);
+  }
+  document.querySelectorAll('dialog.modal').forEach(function (d) {
+    d.addEventListener('cancel', function (e) { e.preventDefault(); closeModal(d); });   // Esc도 같은 움직임으로
+  });
+
   // ---------- 다운로드 (팝업에서 JPG·SVG·JSON 하나씩) ----------
   function openDownload() {
     if (document.activeElement && mount.contains(document.activeElement)) document.activeElement.blur();   // 고치던 글자 반영
@@ -370,8 +382,8 @@
     saveBtn.addEventListener('click', openDownload);
     var dl = $('dlDialog');
     dl.querySelectorAll('[data-dl]').forEach(function (b) { b.addEventListener('click', function () { saveAs(b.getAttribute('data-dl'), b); }); });
-    dl.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dl.close(); }); });
-    dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); });
+    dl.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(dl); }); });
+    dl.addEventListener('click', function (e) { if (e.target === dl) closeModal(dl); });
     $('saveLogo').addEventListener('click', async function () {
       try { download(await (await fetch(BASE + 'assets/newstapa-logo.svg')).blob(), 'newstapa-logo.svg'); toast('뉴스타파 로고 SVG를 저장했습니다.'); track('logo_svg_download'); }
       catch (e) { toast('로고 저장 실패: ' + (e && e.message || e)); }
@@ -385,8 +397,8 @@
     var dlg = $('skillDialog');
     $('skillZip').addEventListener('click', function () { track('skill_download'); });
     $('skillInfo').addEventListener('click', function () { track('skill_info_open'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
-    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // 바깥(어두운 배경) 누르면 닫기
+    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(dlg); }); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closeModal(dlg); });   // 바깥(어두운 배경) 누르면 닫기
     // PC / 모바일 미리보기 전환
     var article = document.querySelector('.article-mock');
     function setView(v) {
