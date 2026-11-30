@@ -121,9 +121,10 @@
         if (e.key === 'Escape') el.blur();
       });
       el.addEventListener('paste', function (e) { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
-      el.addEventListener('input', function () { syncField(el); });
+      el.addEventListener('input', function () { el.__edited = true; syncField(el); });
       el.addEventListener('blur', function () {
         syncField(el);
+        if (el.__edited) { el.__edited = false; track('inline_edit', { field: String(el.getAttribute('data-path')).replace(/\.\d+/g, '').replace(/^blocks\./, ''), graphic_type: spec.type }); }
         setTimeout(function () {   // 다른 글자로 옮겨 가는 중이면 그 글자를 마친 뒤 다시 그린다
           var a = document.activeElement;
           if (a && mount.contains(a) && a.hasAttribute('data-path')) return;
@@ -134,6 +135,7 @@
   }
   // ---------- 이미지 넣기 (버튼 또는 미리보기에 끌어다 놓기) ----------
   window.NT_IMAGES = window.NT_IMAGES || {};
+  var uploadVia = 'button';
   function useImage(file) {
     if (!file || !/^image\//.test(file.type)) { toast('이미지 파일(JPG·PNG 등)만 넣을 수 있습니다.'); return; }
     var rd = new FileReader();
@@ -145,18 +147,18 @@
       else spec = { type: 'image', image: name, source: '출처를 입력하세요' };
       specEl.value = JSON.stringify(spec, null, 2);
       $('example').value = '';
-      render();
+      render(); track('image_upload', { method: uploadVia, file_type: file.type });
       toast('이미지를 넣었습니다. 제목이 필요하면 JSON에 "title"을 넣으세요. 출처를 눌러 고칠 수 있습니다.');
     };
     rd.readAsDataURL(file);
   }
   function setupImageInput() {
     var inp = $('imageFile');
-    inp.addEventListener('change', function () { useImage(inp.files[0]); inp.value = ''; });
+    inp.addEventListener('change', function () { uploadVia = 'button'; useImage(inp.files[0]); inp.value = ''; });
     var fig = document.querySelector('.graphic');
     ['dragenter', 'dragover'].forEach(function (t) { fig.addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); fig.classList.add('dragover'); } }); });
     ['dragleave', 'drop'].forEach(function (t) { fig.addEventListener(t, function () { fig.classList.remove('dragover'); }); });
-    fig.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); useImage(e.dataTransfer.files[0]); } });
+    fig.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); uploadVia = 'drop'; useImage(e.dataTransfer.files[0]); } });
     // 이미지가 다 읽힌 뒤 크기 다시 맞추기
     mount.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') fit(); }, true);
   }
@@ -170,16 +172,17 @@
         var html = t.split(/\r?\n\s*\r?\n|\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('');
         document.execCommand('insertHTML', false, html || '');
       });
-      box.addEventListener('input', function () { if (!box.querySelector('p')) box.innerHTML = '<p><br></p>'; fit(); });
+      box.addEventListener('input', function () { if (!box.querySelector('p')) box.innerHTML = '<p><br></p>'; fit(); track('article_text_edit', null, true); });
     });
   }
 
+  var pendingPaste = false;   // JSON 칸에 붙여넣은 직후 한 번만 결과를 기록
   async function render() {
     var text = specEl.value.trim();
     if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML;
     if (!text) { resetEmpty(); mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true; msgEl.innerHTML = ''; fit(); return; }
     var spec;
-    try { spec = extractJSON(text); } catch (e) { showMessages(e.message); saveBtn.disabled = true; return; }
+    try { spec = extractJSON(text); } catch (e) { if (pendingPaste) { pendingPaste = false; track('json_error'); } showMessages(e.message); saveBtn.disabled = true; return; }
     try {
       if (needsMap(spec) && !geo) { geo = await (await fetch(BASE + 'assets/maps/korea-sido.geo.json')).json(); window.NT_GEO_KOREA = geo; }
       scaler.style.transform = 'none';          // 엔진의 넘침 검사가 실제 크기로 이뤄지도록
@@ -191,10 +194,12 @@
       var newAcc = (tokens.accents && tokens.accents[spec.accent]) ? spec.accent : tokens.defaultAccent;
       if (accentEl.value !== newAcc) { accentEl.value = newAcc; if (window.NTTuner) NTTuner.rebuild(); }
       showMessages(null, warns);
+      if (pendingPaste) { pendingPaste = false; track('json_paste', { graphic_type: spec.type, warnings: warns.length }); }
       enableEdit(spec);
       if (window.NTTuner) NTTuner.refreshSpec(spec);
     } catch (e) {
       mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true;
+      if (pendingPaste) { pendingPaste = false; track(e && e.designer ? 'designer_only_blocked' : 'render_error', { graphic_type: (spec && spec.type) || 'unknown', detail: String(e && e.designer || (e && e.message) || e).slice(0, 90) }); }
       if (e && e.designer) { emptyEl.textContent = e.message; emptyEl.classList.add('designer-note'); }
       if (e && e.designer) msgEl.innerHTML = '<div class="designer"><b>디자이너 문의가 필요한 유형</b>' + esc(e.message) + '</div>';
       else showMessages('그리기 오류: ' + (e && e.message || e));
@@ -236,6 +241,8 @@
     } catch (e) { fail.push('JSON(' + (e && e.message || e) + ')'); }
     scaler.style.transform = prev;
     var sz = outSize();
+    if (done.length) track('graphic_download', { graphic_type: spec.type, accent: spec.accent || 'orange', files: done.join(','), image_height: sz.h, has_title: spec.title ? 'yes' : 'no' });
+    if (fail.length) track('download_error', { graphic_type: spec.type, detail: fail.join(',').slice(0, 90) });
     toast(fail.length ? '일부 저장 실패: ' + fail.join(', ') : '저장했습니다: ' + base + ' (' + done.join('·') + ', 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px)');
     saveBtn.disabled = false; saveBtn.textContent = '다운로드';
   }
@@ -244,14 +251,26 @@
     if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(txt);
     else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   }
+  // ---------- 사용 통계 (Google Analytics 4) ----------
+  // 모든 이벤트에 designer_mode(디자이너가 쓴 기록인지)를 붙인다. 로컬 주소에서는 보내지 않는다(index.html).
+  var tracked = {};
+  function track(name, params, once) {
+    try {
+      if (once) { if (tracked[name]) return; tracked[name] = 1; }
+      var ev = { designer_mode: isAdmin ? 'yes' : 'no' };
+      if (params) Object.keys(params).forEach(function (k) { ev[k] = params[k]; });
+      if (window.gtag) window.gtag('event', name, ev);
+    } catch (e) {}
+  }
+
   async function copyPrompt() {
-    try { await copyText(SHORT_PROMPT); toast('요청문을 복사했습니다. AI 대화창에 붙여넣고 기사를 덧붙이세요.'); }
+    try { await copyText(SHORT_PROMPT); track('copy_prompt'); toast('요청문을 복사했습니다. AI 대화창에 붙여넣고 기사를 덧붙이세요.'); }
     catch (e) { toast('복사 실패: ' + (e && e.message || e)); }
   }
   async function copyFull() {
     try {
       var txt = await (await fetch(BASE + 'for-ai/json-spec.md')).text();
-      await copyText(txt + PROMPT_TAIL);
+      await copyText(txt + PROMPT_TAIL); track('copy_full_guide');
       toast('전체 지침을 복사했습니다. AI 대화창에 붙여넣고 기사를 덧붙이세요.');
     } catch (e) { toast('복사 실패: ' + (e && e.message || e)); }
   }
@@ -266,7 +285,7 @@
   async function loadExample(name) {
     if (!name) return;
     var txt = await (await fetch(BASE + 'examples/' + name + '.json')).text();
-    specEl.value = txt; render();
+    specEl.value = txt; render(); track('example_load', { example_name: name });
   }
 
   // ---------- 디자이너 모드 (로고 2초 길게 누르기) ----------
@@ -282,6 +301,7 @@
     try { if (on) sessionStorage.setItem(ADMIN_KEY, '1'); else sessionStorage.removeItem(ADMIN_KEY); } catch (e) {}
     if (!on) { var j = document.querySelector('.tab[data-tab="json"]'); if (j) j.click(); }   // 숨길 때는 JSON 탭으로
     if (baseTokens) { tokens = currentTokens(); render(); }
+    if (announce) track('designer_mode', { enabled: on ? 'on' : 'off' });
     if (announce) toast(on ? '디자이너 모드를 켰습니다. 디자인 조정·가이드·GitHub가 보입니다.' : '디자이너 모드를 껐습니다.');
   }
   function setupAdmin() {
@@ -338,9 +358,10 @@
     EXAMPLES.forEach(function (e) { var o = document.createElement('option'); o.value = e[0]; o.textContent = e[1]; sel.appendChild(o); });
     sel.addEventListener('change', function () { loadExample(sel.value); });
     specEl.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 300); });
+    specEl.addEventListener('paste', function () { pendingPaste = true; });
     saveBtn.addEventListener('click', save);
     $('saveLogo').addEventListener('click', async function () {
-      try { download(await (await fetch(BASE + 'assets/newstapa-logo.svg')).blob(), 'newstapa-logo.svg'); toast('뉴스타파 로고 SVG를 저장했습니다.'); }
+      try { download(await (await fetch(BASE + 'assets/newstapa-logo.svg')).blob(), 'newstapa-logo.svg'); toast('뉴스타파 로고 SVG를 저장했습니다.'); track('logo_svg_download'); }
       catch (e) { toast('로고 저장 실패: ' + (e && e.message || e)); }
     });
     $('copyPrompt').addEventListener('click', copyPrompt);
@@ -350,7 +371,8 @@
     setupImageInput();
     // 스킬 적용 방법 팝업
     var dlg = $('skillDialog');
-    $('skillInfo').addEventListener('click', function () { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+    $('skillZip').addEventListener('click', function () { track('skill_download'); });
+    $('skillInfo').addEventListener('click', function () { track('skill_info_open'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
     dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // 바깥(어두운 배경) 누르면 닫기
     // PC / 모바일 미리보기 전환
@@ -359,10 +381,12 @@
       article.classList.toggle('is-mobile', v === 'mobile');
       document.querySelectorAll('.view-tab').forEach(function (x) { var on = x.getAttribute('data-view') === v; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
       try { localStorage.setItem('nt-preview-view', v); } catch (e) {}
+      if (setView.ready) track('preview_view', { view: v });
       fit();
     }
     document.querySelectorAll('.view-tab').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
     try { if (localStorage.getItem('nt-preview-view') === 'mobile') setView('mobile'); } catch (e) {}
+    setView.ready = true;
     baseTokens = await (await fetch(BASE + 'assets/tokens.json')).json();
     tokens = baseTokens;
     NTTuner.init({
@@ -375,7 +399,7 @@
       },
       copy: async function (txt) {
         if (!txt) { toast('바뀐 값이 없습니다.'); return; }
-        try { await copyText(txt); toast('변경값을 복사했습니다. Claude에 붙여넣으면 지침에 반영합니다.'); } catch (e) { toast('복사 실패: ' + (e && e.message || e)); }
+        try { await copyText(txt); track('tuner_copy'); toast('변경값을 복사했습니다. Claude에 붙여넣으면 지침에 반영합니다.'); } catch (e) { toast('복사 실패: ' + (e && e.message || e)); }
       },
       download: download
     });
@@ -393,7 +417,7 @@
       var o = document.createElement('option'); o.value = k; o.textContent = tokens.accents[k].label; accentEl.appendChild(o);
     });
     accentEl.value = tokens.defaultAccent;
-    accentEl.addEventListener('change', function () { changeAccent(); NTTuner.rebuild(); });
+    accentEl.addEventListener('change', function () { changeAccent(); NTTuner.rebuild(); track('accent_change', { accent: accentEl.value }); });
     await document.fonts.load('700 20px "Pretendard Variable"');
     await document.fonts.ready;
     window.NT_APP_READY = true;

@@ -1,5 +1,16 @@
 # 변경 내역
 
+## 0.18.0 — 2026-11-30
+
+- Tapa Chart에 Google Analytics 4(G-BRSV6H268C) 연결. 로컬 주소(localhost 등)에서는 보내지 않음(`?ga=1`로 강제 가능)
+- 사용 통계 이벤트 (모두 designer_mode: yes/no 포함)
+  - copy_prompt, copy_full_guide: 요청문·전체 지침 복사
+  - json_paste(graphic_type, warnings), json_error, render_error, designer_only_blocked: JSON 붙여넣은 결과
+  - graphic_download(graphic_type, accent, files, image_height, has_title), download_error
+  - image_upload(method: button/drop, file_type), example_load(example_name), accent_change(accent)
+  - inline_edit(field, graphic_type), article_text_edit(세션당 1번), preview_view(pc/mobile), logo_svg_download
+  - skill_info_open, skill_download, designer_mode(on/off), tuner_copy
+
 ## 0.17.1 — 2026-11-27
 
 - 이미지 유형: 이미지를 좌우 여백 없이 그래픽 전체 폭으로. 제목이 없으면 위 선 바로 아래부터 채움
