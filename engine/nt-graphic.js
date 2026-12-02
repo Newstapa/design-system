@@ -934,6 +934,7 @@
     if (src) foot.appendChild(h('p', null, '* 출처 : <span data-path="source">' + br(src) + '</span>'));
     var msgrBox = frame.querySelector('.nt-chat.msgr');   // 카카오톡·텔레그램: 출처·주석을 바탕 안 아래쪽에
     if (foot.childNodes.length) (msgrBox || frame).appendChild(foot);
+    if (msgrBox && foot.childNodes.length) msgrBox.classList.add('has-foot');
     var imgEnd = (spec.type === 'image' && !foot.childNodes.length) || !!msgrBox;   // 이미지·메신저 바탕에서 그래픽이 끝난다 (아래 회색 띠 없음)
     if (!(imgEnd && RL.bottom && RL.bottom.visible === false)) frame.appendChild(h('div', { class: 'nt-rule-bottom' + (imgEnd ? ' flush' : ''), style: ruleS(RL.bottom) }));
     var lgEl = frame.querySelector('.nt-logo'); if (lgEl) frame.appendChild(lgEl);   // 로고를 맨 뒤로: SVG 저장 시 이미지 위에 그려지게

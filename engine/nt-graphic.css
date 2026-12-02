@@ -201,6 +201,7 @@ svg text { font-family: var(--font); }
 .nt-chat-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .nt-chat.msgr > .nt-cg, .nt-chat.msgr > .nt-cline, .nt-chat.msgr > .nt-footer { position: relative; z-index: 1; }
 .nt-chat.msgr > .nt-footer { margin-top: calc(36px * var(--u)); font-size: var(--source-size); }
+.nt-chat.msgr.has-foot { padding-bottom: calc(20px * var(--u)); }   /* 출처 아래 공백은 짧게 */
 .nt-chat.kakao > .nt-footer { color: #5A6672; }
 .nt-chat.telegram > .nt-footer { color: #4E6551; }
 .nt-chat.telegram .nt-cb { border-radius: 0.75em; }
