@@ -700,7 +700,7 @@
   var avSeq = 0;
   function chatPhoto(p) { var m = window.NT_IMAGES || {}; return p ? (m[p] || p) : ''; }
   function avatarEl(person, pi, hl, kakao) {
-    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? (C.kakaoAvatar || '#BDBDBD') : hl ? C.point : C.base) });
+    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? (C.kakaoAvatar || '#859BAE') : hl ? C.point : C.base) });
     if (kakao) hl = true;   // 카카오톡 기본 프로필: 흰 실루엣
     var src = typeof person.photo === 'string' ? chatPhoto(person.photo) : '';
     if (src) av.appendChild(h('img', { src: src, alt: person.name || '' }));
