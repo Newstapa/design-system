@@ -315,5 +315,3 @@ body:not(.admin) .editor .tab.active { background: transparent; color: var(--tex
 /* 스킬 다운로드는 보조 버튼으로 (가장 눈에 띄는 버튼은 요청문 복사·다운로드) */
 #skillInfo.pill-link.primary { background: var(--soft); color: var(--text); }
 #skillInfo.pill-link.primary:hover { background: #E8E9EC; }
-/* PC·모바일 전환: 바탕과 구분되게 테두리 */
-.tabs:has(.view-tab) { border: 1px solid #D5D8DE; background: #FFFFFF; }
