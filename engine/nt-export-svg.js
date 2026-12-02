@@ -36,7 +36,7 @@
       var r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
       if (!transparent(cs.backgroundColor)) {
         var rad = parseFloat(cs.borderTopLeftRadius) || 0; if (String(cs.borderTopLeftRadius).indexOf('%') > 0) rad = r.width * parseFloat(cs.borderTopLeftRadius) / 100;
-        out.push('<rect x="' + X(r.left) + '" y="' + Y(r.top) + '" width="' + n(r.width) + '" height="' + n(r.height) + '"' + (rad ? ' rx="' + n(Math.min(rad, r.width / 2)) + '"' : '') + ' ' + fillAttr(cs.backgroundColor) + '/>');
+        out.push('<rect x="' + X(r.left) + '" y="' + Y(r.top) + '" width="' + n(r.width) + '" height="' + n(r.height) + '"' + (rad ? ' rx="' + n(Math.min(rad, r.width / 2, r.height / 2)) + '"' : '') + ' ' + fillAttr(cs.backgroundColor) + '/>');
       }
       // 형광펜 밑줄 (linear-gradient 배경)
       var bi = cs.backgroundImage;
@@ -117,11 +117,15 @@
 
     function img(el, cs) {
       var r = el.getBoundingClientRect(), c = document.createElement('canvas'), cx;
-      var round = String(cs.borderTopLeftRadius).indexOf('50%') >= 0 || parseFloat(cs.borderTopLeftRadius) >= r.width / 2 - 0.5;
-      if (cs.objectFit === 'cover' || round) {   // 원형 사진(대화 유형): 보이는 크기대로 잘라 담는다
+      var br = String(cs.borderTopLeftRadius), rad = br.indexOf('%') > 0 ? r.width * parseFloat(br) / 100 : parseFloat(br) || 0;
+      var round = rad > 0;
+      if (cs.objectFit === 'cover' || round) {   // 원형·둥근 네모 사진(대화 유형): 보이는 크기대로 잘라 담는다
         var k = Math.max(2, Math.min(4, el.naturalWidth / r.width));
         c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); cx = c.getContext('2d');
-        if (round) { cx.beginPath(); cx.arc(c.width / 2, c.height / 2, Math.min(c.width, c.height) / 2, 0, Math.PI * 2); cx.clip(); }
+        if (round) {
+          var rr = Math.min(rad * k, c.width / 2, c.height / 2), W2 = c.width, H2 = c.height;
+          cx.beginPath(); cx.moveTo(rr, 0); cx.arcTo(W2, 0, W2, H2, rr); cx.arcTo(W2, H2, 0, H2, rr); cx.arcTo(0, H2, 0, 0, rr); cx.arcTo(0, 0, W2, 0, rr); cx.closePath(); cx.clip();
+        }
         var sc = Math.max(c.width / el.naturalWidth, c.height / el.naturalHeight);
         var dw = el.naturalWidth * sc, dh = el.naturalHeight * sc;
         if (cs.filter && cs.filter !== 'none') cx.filter = cs.filter;

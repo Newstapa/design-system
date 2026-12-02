@@ -30,6 +30,8 @@
       { label: '숫자 카드 상자', path: 'color.panel', type: 'color' },
       { label: '텍스트 강조·대본 상자', path: 'color.surface', type: 'color' },
       { label: '대화 말풍선(오른쪽)', path: 'color.bubble', type: 'color' },
+      { label: '카카오톡 바탕', path: 'color.kakaoBg', type: 'color' },
+      { label: '카카오톡 내 말풍선', path: 'color.kakaoMe', type: 'color' },
       { label: '강조', path: 'accents.{ACC}.point', type: 'color' },
       { label: '강조 글자', path: 'accents.{ACC}.pointDark', type: 'color' },
       { label: '강조 배경', path: 'accents.{ACC}.pointTint', type: 'color' },
