@@ -29,6 +29,10 @@ def build_html(spec: dict, base: pathlib.Path = ROOT) -> str:
     if spec.get("type") == "map" or any(b.get("type") == "map" for b in spec.get("blocks", [])):
         geo = "window.NT_GEO_KOREA=" + (ROOT / "assets/maps/korea-sido.geo.json").read_text(encoding="utf-8") + ";"
     # 이미지 유형: 로컬 파일이면 data URL로 넣는다 (spec 파일 기준 상대 경로)
+    # 대화(app: telegram) 배경 무늬
+    tg = ""
+    if spec.get("type") == "chat" and spec.get("app") == "telegram":
+        tg = "window.NT_TELEGRAM_BG='data:image/jpeg;base64," + base64.b64encode((ROOT / "assets/chat/telegram-bg.jpg").read_bytes()).decode() + "';"
     # 대화 유형: 인물 사진(people[].photo)도 같은 방식
     imgs = ""
     refs = []
@@ -49,7 +53,7 @@ def build_html(spec: dict, base: pathlib.Path = ROOT) -> str:
         imgs = "window.NT_IMAGES=" + json.dumps(found) + ";"
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <style>{css}</style></head><body><div id="mount"></div>
-<script>window.NT_LOGO_SRC='data:image/png;base64,{logo}';{geo}{imgs}</script>
+<script>window.NT_LOGO_SRC='data:image/png;base64,{logo}';{tg}{geo}{imgs}</script>
 <script>{js}</script>
 <script>
 window.__NT_TOKENS={json.dumps(tokens, ensure_ascii=False)};

@@ -699,9 +699,10 @@
   }
   var avSeq = 0;
   function chatPhoto(p) { var m = window.NT_IMAGES || {}; return p ? (m[p] || p) : ''; }
-  function avatarEl(person, pi, hl, kakao) {
-    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? (C.kakaoAvatar || '#859BAE') : hl ? C.point : C.base) });
-    if (kakao) hl = true;   // 카카오톡 기본 프로필: 흰 실루엣
+  function avatarEl(person, pi, hl, M) {   // M: 메신저 테마(카카오톡·텔레그램)면 둥근 네모 + 테마 색 빈 프로필
+    var kakao = !!M;
+    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? M.avatar : hl ? C.point : C.base) });
+    if (kakao) hl = true;   // 메신저 기본 프로필: 흰 실루엣
     var src = typeof person.photo === 'string' ? chatPhoto(person.photo) : '';
     if (src) av.appendChild(h('img', { src: src, alt: person.name || '' }));
     else {   // 사진이 없으면 실루엣
@@ -760,34 +761,41 @@
     var hlMsg = (spec.messages || []).filter(function (m) { return m && m.highlight; }).length;
     if (hlMsg > 2) warn('강조한 발언이 ' + hlMsg + '개입니다. 1~2개만 강조하세요.');
     var bubbleBg = C.bubble || '#DADADA';
-    // app: "kakao" — 카카오톡 색(하늘빛 회색 바탕, 내 말 노랑, 상대 말 흰색, 네모난 프로필, 꼬리 없음)
-    var kakao = st === 'bubble' && spec.app === 'kakao';
-    if (spec.app && spec.app !== 'kakao') warn('app은 지금 "kakao"만 쓸 수 있습니다. 기본 말풍선으로 그렸습니다.');
-    var box = h('div', { class: 'nt-chat ' + st + (kakao ? ' kakao' : '') });
-    if (kakao) box.style.background = C.kakaoBg || '#C1CFDD';
+    // app: 메신저 화면 색 — kakao(하늘빛 회색 바탕, 내 말 노랑, 꼬리 있음, 양쪽 프로필) | telegram(무늬 배경 이미지, 내 말 연두, 꼬리 없음, 내 쪽 프로필 없음)
+    var THEMES = {
+      kakao: { bg: C.kakaoBg || '#C1CFDD', me: C.kakaoMe || '#FDEA55', other: C.kakaoOther || '#FFFFFF', date: C.kakaoDate || '#A4B0BC', avatar: C.kakaoAvatar || '#859BAE', tail: true, meProfile: true, cal: true },
+      telegram: { bg: C.telegramBg || '#B5CC98', bgImage: window.NT_TELEGRAM_BG, me: C.telegramMe || '#EFFCDF', other: C.telegramOther || '#FFFFFF', date: C.telegramDate || '#87A77E', avatar: C.telegramAvatar || '#7FA88B', tail: false, meProfile: false, cal: false }
+    };
+    var M = st === 'bubble' ? THEMES[spec.app] || null : null, kakao = !!M;
+    if (spec.app && !THEMES[spec.app]) warn('app은 "kakao" 또는 "telegram"입니다. 기본 말풍선으로 그렸습니다.');
+    var box = h('div', { class: 'nt-chat ' + st + (M ? ' msgr ' + spec.app : '') });
+    if (M) {
+      box.style.background = M.bg;
+      if (M.bgImage) box.appendChild(h('img', { class: 'nt-chat-bg', src: M.bgImage, alt: '' }));   // 배경 무늬(SVG 저장에도 그대로 들어가도록 img로)
+    }
     var CA = ' fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"';   // SVG 저장 때 바깥 svg 속성이 빠지므로 도형마다 단다
     var CAL = '<svg class="cal" viewBox="0 0 24 24" width="1.05em" height="1.05em"><rect x="3.5" y="5" width="17" height="15" rx="2.5"' + CA + '/><path d="M3.5 10h17M8 3v4M16 3v4"' + CA + '/></svg>';
     function line(kind, m, j) {
       if (kind === 'omit') return h('div', { class: 'nt-cline omit' }, '(중략)');
       var t = '<span data-path="' + PFX + 'messages.' + j + '.divider">' + esc(m.divider) + '</span>';
-      return kakao ? h('div', { class: 'nt-cline' }, '<span class="pill" style="background:' + (C.kakaoDate || '#A4B0BC') + '">' + CAL + t + '</span>') : h('div', { class: 'nt-cline' }, t);
+      return M ? h('div', { class: 'nt-cline' }, '<span class="pill" style="background:' + M.date + '">' + (M.cal ? CAL : '') + t + '</span>') : h('div', { class: 'nt-cline' }, t);
     }
     if (st === 'bubble') {
       G.groups.forEach(function (g, gi) {
         if (g.kind !== 'group') { box.appendChild(line(g.kind, g.m, g.j)); return; }
         var p = people[g.pi], side = p.side === 'right' ? 'right' : 'left', left = side === 'left';
-        var showAv = kakao ? p.photo !== false : typeof p.photo === 'string' || (left && p.photo !== false);
+        var showAv = M ? p.photo !== false && (left || M.meProfile) : typeof p.photo === 'string' || (left && p.photo !== false);
         var grp = h('div', { class: 'nt-cg ' + side + (showAv ? ' has-av' : '') });
         var next = G.groups[gi + 1];
         if (next && next.kind === 'group' && showAv && (people[next.pi].side === 'right' ? 'right' : 'left') === side) grp.classList.add('clear');
-        if (spec.showNames !== false) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.text : left ? C.point : C.baseDark));
+        if (spec.showNames !== false && !(M && !left && !M.meProfile)) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.text : left ? C.point : C.baseDark));
         g.items.forEach(function (it, k) {
           var row = h('div', { class: 'nt-crow' });
-          var bg = kakao ? (left ? (C.kakaoOther || '#FFFFFF') : (C.kakaoMe || '#FDEA55')) : left ? C.point : bubbleBg;
+          var bg = M ? (left ? M.other : M.me) : left ? C.point : bubbleBg;
           var b = h('div', { class: 'nt-cb' + (it.m.highlight ? ' hl' : ''), style: 'background:' + bg + ';color:' + (left && !kakao ? '#FFFFFF' : C.ink) });
           b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
           if (!kakao && k === g.items.length - 1) b.appendChild(chatTail(side, bg));
-          if (kakao && k === 0) {   // 카카오톡: 첫 말풍선 위 모서리에서 프로필 쪽으로 뻗은 꼬리 (모서리는 각지게 덮는다)
+          if (M && M.tail && k === 0) {   // 카카오톡: 첫 말풍선 위 모서리에서 프로필 쪽으로 뻗은 꼬리 (모서리는 각지게 덮는다)
             var em = F.chat ? F.chat.size : 30, R = em * 0.6, tw = em * 0.36, th = em * 0.72, TW = tw + R;
             var tl = s('svg', { class: 'ktail', width: TW, height: th, viewBox: '0 0 ' + TW + ' ' + th, style: (left ? 'left:' : 'right:') + (-tw) + 'px' });
             var X = function (x) { return left ? x : TW - x; };
@@ -798,7 +806,7 @@
           if (it.m.time) row.appendChild(h('span', { class: 'nt-ct', 'data-path': PFX + 'messages.' + it.j + '.time' }, esc(it.m.time)));
           grp.appendChild(row);
         });
-        if (showAv) grp.appendChild(avatarEl(p, g.pi, left, kakao));
+        if (showAv) grp.appendChild(avatarEl(p, g.pi, left, M));
         box.appendChild(grp);
       });
     } else {
@@ -868,7 +876,7 @@
     if (!F.body) F.body = { size: F.tableCell.size + 1 };
     var root = document.documentElement.style;
     root.setProperty('--font', F.family); root.setProperty('--bg', C.background);
-    ['point', 'pointDark', 'pointTint', 'ink', 'text', 'subtext', 'baseDark', 'divider', 'rule', 'panel', 'surface', 'bubble', 'kakaoBg', 'kakaoMe', 'kakaoOther'].forEach(function (k) { root.setProperty('--' + k, C[k]); });
+    ['point', 'pointDark', 'pointTint', 'ink', 'text', 'subtext', 'baseDark', 'divider', 'rule', 'panel', 'surface', 'bubble', 'kakaoBg', 'kakaoMe', 'kakaoOther', 'telegramMe'].forEach(function (k) { root.setProperty('--' + k, C[k]); });
     root.setProperty('--title-size', F.title.size + 'px'); root.setProperty('--title-weight', F.title.weight);
     root.setProperty('--title-lh', F.title.lineHeight); root.setProperty('--title-ls', F.title.letterSpacing);
     root.setProperty('--subtitle-size', F.subtitle.size + 'px'); root.setProperty('--subtitle-weight', F.subtitle.weight);

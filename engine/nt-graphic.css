@@ -176,21 +176,28 @@ svg text { font-family: var(--font); }
 .nt-tr-card > .nt-cline { margin: calc(26px * var(--u)) 0 0; }
 .nt-tr-card > .nt-cline + .nt-tr { margin-top: calc(26px * var(--u)); }
 /* 대화 — 카카오톡 색 (app: "kakao") — 실제 카카오톡 비율: 말풍선 둥글기 0.6em, 꼬리는 첫 말풍선 위 모서리 */
-.nt-chat.kakao { border-radius: calc(8px * var(--u)); padding: calc(44px * var(--u)) calc(36px * var(--u)) calc(40px * var(--u)); }
-.nt-chat.kakao .nt-cg { margin-bottom: calc(26px * var(--u)); }
-.nt-chat.kakao .nt-cg:last-child { margin-bottom: 0; }
-.nt-chat.kakao .nt-cg.left.has-av { padding-left: calc(84px * var(--u)); min-height: calc(64px * var(--u)); }
-.nt-chat.kakao .nt-cg.right.has-av { padding-right: calc(84px * var(--u)); min-height: calc(64px * var(--u)); }
-.nt-chat.kakao .nt-cg .nt-av { top: 0; bottom: auto; width: calc(64px * var(--u)); height: calc(64px * var(--u)); }
-.nt-chat.kakao .nt-av.sq, .nt-chat.kakao .nt-av.sq img { border-radius: 40%; }
-.nt-chat.kakao .nt-cn { font-weight: 400; font-size: calc(var(--chat-size) * 0.8); margin: calc(2px * var(--u)) 0 calc(8px * var(--u)); }
-.nt-chat.kakao .nt-crow { max-width: 78%; gap: calc(8px * var(--u)); }
-.nt-chat.kakao .nt-crow + .nt-crow { margin-top: calc(10px * var(--u)); }
-.nt-chat.kakao .nt-cb { font-weight: 400; border-radius: 0.6em; padding: 0.5em 0.72em; line-height: 1.45; letter-spacing: -0.01em; }
-.nt-chat.kakao .nt-cb.hl { font-weight: 700; }
-.nt-chat.kakao .nt-cb .mk { color: inherit; background: linear-gradient(transparent 58%, var(--pointTint) 58%); }
-.nt-chat.kakao .ktail { position: absolute; top: 0; }
-.nt-chat.kakao .nt-ct { color: #555555; font-size: calc(var(--chat-size) * 0.62); }
-.nt-chat.kakao .nt-cline { margin: calc(4px * var(--u)) 0 calc(28px * var(--u)); }
-.nt-chat.kakao .nt-cline .pill { display: inline-flex; align-items: center; gap: 0.45em; color: #FFFFFF; padding: 0.42em 1.15em; border-radius: 999px; font-size: var(--label-size); }
-.nt-chat.kakao .nt-cline .pill .cal { flex: none; }
+.nt-chat.msgr { border-radius: calc(8px * var(--u)); padding: calc(44px * var(--u)) calc(36px * var(--u)) calc(40px * var(--u)); }
+.nt-chat.msgr .nt-cg { margin-bottom: calc(26px * var(--u)); }
+.nt-chat.msgr .nt-cg:last-child { margin-bottom: 0; }
+.nt-chat.msgr .nt-cg.left.has-av { padding-left: calc(84px * var(--u)); min-height: calc(64px * var(--u)); }
+.nt-chat.msgr .nt-cg.right.has-av { padding-right: calc(84px * var(--u)); min-height: calc(64px * var(--u)); }
+.nt-chat.msgr .nt-cg .nt-av { top: 0; bottom: auto; width: calc(64px * var(--u)); height: calc(64px * var(--u)); }
+.nt-chat.msgr .nt-av.sq, .nt-chat.msgr .nt-av.sq img { border-radius: 40%; }
+.nt-chat.msgr .nt-cn { font-weight: 400; font-size: calc(var(--chat-size) * 0.8); margin: calc(2px * var(--u)) 0 calc(8px * var(--u)); }
+.nt-chat.msgr .nt-crow { max-width: 78%; gap: calc(8px * var(--u)); }
+.nt-chat.msgr .nt-crow + .nt-crow { margin-top: calc(10px * var(--u)); }
+.nt-chat.msgr .nt-cb { font-weight: 400; border-radius: 0.6em; padding: 0.5em 0.72em; line-height: 1.45; letter-spacing: -0.01em; }
+.nt-chat.msgr .nt-cb.hl { font-weight: 700; }
+.nt-chat.msgr .nt-cb .mk { color: inherit; background: linear-gradient(transparent 58%, var(--pointTint) 58%); }
+.nt-chat.msgr .ktail { position: absolute; top: 0; }
+.nt-chat.msgr .nt-ct { color: #555555; font-size: calc(var(--chat-size) * 0.62); }
+.nt-chat.msgr .nt-cline { margin: calc(4px * var(--u)) 0 calc(28px * var(--u)); }
+.nt-chat.msgr .nt-cline .pill { display: inline-flex; align-items: center; gap: 0.45em; color: #FFFFFF; padding: 0.42em 1.15em; border-radius: 999px; font-size: var(--label-size); }
+.nt-chat.msgr .nt-cline .pill .cal { flex: none; }
+/* 대화 — 텔레그램 (app: "telegram"): 무늬 배경 이미지, 꼬리 없음, 더 둥근 말풍선 */
+.nt-chat.msgr { position: relative; overflow: hidden; }
+.nt-chat-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(8px * var(--u)); z-index: 0; }
+.nt-chat.msgr > .nt-cg, .nt-chat.msgr > .nt-cline { position: relative; z-index: 1; }
+.nt-chat.telegram .nt-cb { border-radius: 0.75em; }
+.nt-chat.telegram .nt-av.sq, .nt-chat.telegram .nt-av.sq img { border-radius: 34%; }
+.nt-chat.telegram .nt-ct { color: #5E7B62; }

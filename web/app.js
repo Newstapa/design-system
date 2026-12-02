@@ -8,7 +8,7 @@
   var EXAMPLES = [
     ['bar-horizontal', '가로 막대'], ['bar-vertical', '세로 막대'], ['line', '꺾은선'],
     ['line-multi', '꺾은선 여러 개'], ['pie', '원그래프'], ['table', '표'], ['stat-table', '숫자 카드 + 표'], ['text', '텍스트 강조'],
-    ['chat-interview', '대화 - 인터뷰'], ['chat-call', '대화 - 전화 통화'], ['chat-kakao', '대화 - 카카오톡'], ['chat-transcript', '대화 - 회의 녹취']
+    ['chat-interview', '대화 - 인터뷰'], ['chat-call', '대화 - 전화 통화'], ['chat-kakao', '대화 - 카카오톡'], ['chat-telegram', '대화 - 텔레그램'], ['chat-transcript', '대화 - 회의 녹취']
   ];
   var SPEC_URL = 'https://raw.githubusercontent.com/Newstapa/design-system/main/for-ai/json-spec.md';
   var SHORT_PROMPT = '아래 주소의 뉴스타파 그래픽 지침을 읽고, 그 형식에 맞는 JSON을 만들어 주세요.\n' + SPEC_URL + '\n\n[기사 또는 데이터]\n';
@@ -20,6 +20,7 @@
   var tokens = null, baseTokens = null, geo = null, timer = null, lastTitle = 'graphic';
 
   window.NT_LOGO_SRC = BASE + 'assets/logo.png';
+  window.NT_TELEGRAM_BG = BASE + 'assets/chat/telegram-bg.jpg';   // 대화(app: telegram) 배경 무늬
 
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('show');

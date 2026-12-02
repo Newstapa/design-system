@@ -1,5 +1,12 @@
 # 변경 내역
 
+## 0.22.0 — 2026-12-02
+
+- 대화: 텔레그램 `"app": "telegram"` — 텔레그램 무늬 배경 이미지(`assets/chat/telegram-bg.jpg`), 내 말 오른쪽 연두(#EFFCDF)·말풍선만, 상대 말 왼쪽 흰색 + 둥근 네모 프로필·이름, 꼬리 없음, 말풍선 둥글기 0.75em
+- 카카오톡·텔레그램을 같은 메신저 틀(`msgr`)로 정리. 토큰 `color.telegram*`, 디자인 조정에 '텔레그램 내 말풍선'
+- 배경 무늬는 JPG·SVG 저장에 그대로 들어감. render.py도 지원
+- 예시 '대화 - 텔레그램'(examples/chat-telegram.json)
+
 ## 0.21.3 — 2026-12-02
 
 - 카카오톡 빈 프로필 배경색 #BDBDBD → #859BAE (`color.kakaoAvatar`)

@@ -32,6 +32,7 @@
       { label: '대화 말풍선(오른쪽)', path: 'color.bubble', type: 'color' },
       { label: '카카오톡 바탕', path: 'color.kakaoBg', type: 'color' },
       { label: '카카오톡 내 말풍선', path: 'color.kakaoMe', type: 'color' },
+      { label: '텔레그램 내 말풍선', path: 'color.telegramMe', type: 'color' },
       { label: '강조', path: 'accents.{ACC}.point', type: 'color' },
       { label: '강조 글자', path: 'accents.{ACC}.pointDark', type: 'color' },
       { label: '강조 배경', path: 'accents.{ACC}.pointTint', type: 'color' },

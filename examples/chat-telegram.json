@@ -1,0 +1,17 @@
+{
+  "type": "chat",
+  "style": "bubble",
+  "app": "telegram",
+  "people": [
+    {"id": "a", "name": "A 대표", "side": "left"},
+    {"id": "b", "name": "B씨", "side": "right"}
+  ],
+  "messages": [
+    {"from": "a", "text": "어찌하면 좋을까요"},
+    {"from": "a", "text": "이 상태에서 어떻게 하는 게 좋을지 의견 주세요"},
+    {"from": "a", "text": "사태 파악은 이미 다 됐으니", "time": "오후 3:50"},
+    {"from": "b", "text": "조사 위원으로\n당내 의사 조율과 언론 대응에 능한\n의원들을 포진해야 합니다."},
+    {"from": "b", "text": "조사 대상 기관이 왜 빠졌는지\n그게 큰 걱정입니다.", "time": "오후 4:33"}
+  ],
+  "source": "B씨가 공개한 A 대표와의 텔레그램 대화"
+}
