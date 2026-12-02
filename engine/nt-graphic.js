@@ -887,7 +887,7 @@
     if (spec.subtitle) header.appendChild(h('div', { class: 'nt-subtitle', 'data-path': 'subtitle' }, br(spec.subtitle)));
     if (!noHead && !chatNoHead) frame.appendChild(header); else if (noHead) frame.classList.add('nt-nohead');
     var body = h('div', { class: 'nt-body' });
-    if (chatNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(30) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
+    if (chatNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(60) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
     if (spec.unit) body.appendChild(h('div', { class: 'nt-unit' }, '단위: ' + esc(spec.unit)));
     frame.appendChild(body);
     mount.appendChild(frame);
