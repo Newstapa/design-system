@@ -761,10 +761,10 @@
     var hlMsg = (spec.messages || []).filter(function (m) { return m && m.highlight; }).length;
     if (hlMsg > 2) warn('강조한 발언이 ' + hlMsg + '개입니다. 1~2개만 강조하세요.');
     var bubbleBg = C.bubble || '#DADADA';
-    // app: 메신저 화면 색 — kakao(하늘빛 회색 바탕, 내 말 노랑, 꼬리 있음, 양쪽 프로필) | telegram(무늬 배경 이미지, 내 말 연두, 꼬리 없음, 내 쪽 프로필 없음)
+    // app: 메신저 화면 색 — kakao(하늘빛 회색 바탕, 내 말 노랑, 꼬리 있음, 양쪽 프로필) | telegram(무늬 배경 이미지, 내 말 연두, 나머지는 카카오톡과 같음)
     var THEMES = {
-      kakao: { bg: C.kakaoBg || '#C1CFDD', me: C.kakaoMe || '#FDEA55', other: C.kakaoOther || '#FFFFFF', date: C.kakaoDate || '#A4B0BC', avatar: C.kakaoAvatar || '#859BAE', tail: true, meProfile: true, cal: true },
-      telegram: { bg: C.telegramBg || '#B5CC98', bgImage: window.NT_TELEGRAM_BG, me: C.telegramMe || '#EFFCDF', other: C.telegramOther || '#FFFFFF', date: C.telegramDate || '#87A77E', avatar: C.telegramAvatar || '#7FA88B', tail: false, meProfile: false, cal: false }
+      kakao: { bg: C.kakaoBg || '#C1CFDD', me: C.kakaoMe || '#FDEA55', other: C.kakaoOther || '#FFFFFF', date: C.kakaoDate || '#A4B0BC', avatar: C.kakaoAvatar || '#859BAE', tail: true, meProfile: true, cal: true, radius: 0.6 },
+      telegram: { bg: C.telegramBg || '#B5CC98', bgImage: window.NT_TELEGRAM_BG, me: C.telegramMe || '#EFFCDF', other: C.telegramOther || '#FFFFFF', date: C.telegramDate || '#87A77E', avatar: C.telegramAvatar || '#7FA88B', tail: true, meProfile: true, cal: false, radius: 0.75 }
     };
     var M = st === 'bubble' ? THEMES[spec.app] || null : null, kakao = !!M;
     if (spec.app && !THEMES[spec.app]) warn('app은 "kakao" 또는 "telegram"입니다. 기본 말풍선으로 그렸습니다.');
@@ -796,7 +796,7 @@
           b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
           if (!kakao && k === g.items.length - 1) b.appendChild(chatTail(side, bg));
           if (M && M.tail && k === 0) {   // 카카오톡: 첫 말풍선 위 모서리에서 프로필 쪽으로 뻗은 꼬리 (모서리는 각지게 덮는다)
-            var em = F.chat ? F.chat.size : 30, R = em * 0.6, tw = em * 0.36, th = em * 0.72, TW = tw + R;
+            var em = F.chat ? F.chat.size : 30, R = em * M.radius, tw = em * 0.36, th = Math.max(em * 0.72, R * 1.1), TW = tw + R;   // R = 말풍선 둥글기(CSS와 같게)
             var tl = s('svg', { class: 'ktail', width: TW, height: th, viewBox: '0 0 ' + TW + ' ' + th, style: (left ? 'left:' : 'right:') + (-tw) + 'px' });
             var X = function (x) { return left ? x : TW - x; };
             tl.appendChild(s('path', { d: 'M' + X(0) + ',0 L' + X(TW) + ',0 L' + X(TW) + ',' + th + ' L' + X(tw) + ',' + th + ' Q' + X(tw) + ',' + (th * 0.3) + ' ' + X(0) + ',0 Z', fill: bg }));

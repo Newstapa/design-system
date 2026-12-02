@@ -194,7 +194,7 @@ svg text { font-family: var(--font); }
 .nt-chat.msgr .nt-cline { margin: calc(4px * var(--u)) 0 calc(28px * var(--u)); }
 .nt-chat.msgr .nt-cline .pill { display: inline-flex; align-items: center; gap: 0.45em; color: #FFFFFF; padding: 0.42em 1.15em; border-radius: 999px; font-size: var(--label-size); }
 .nt-chat.msgr .nt-cline .pill .cal { flex: none; }
-/* 대화 — 텔레그램 (app: "telegram"): 무늬 배경 이미지, 꼬리 없음, 더 둥근 말풍선 */
+/* 대화 — 텔레그램 (app: "telegram"): 무늬 배경 이미지, 더 둥근 말풍선 (꼬리·양쪽 프로필은 카카오톡과 같음) */
 .nt-chat.msgr { position: relative; overflow: hidden; }
 .nt-chat-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(8px * var(--u)); z-index: 0; }
 .nt-chat.msgr > .nt-cg, .nt-chat.msgr > .nt-cline { position: relative; z-index: 1; }
