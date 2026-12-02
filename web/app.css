@@ -297,3 +297,7 @@ html.modal-open { overflow: hidden; }
   .article-mock { font-size: 16px; }
   .toast { left: 16px; right: 16px; bottom: 16px; border-radius: 16px; }
 }
+/* 대화 유형: 사진 동그라미를 눌러 인물 사진 넣기 */
+#mount .nt-av { cursor: pointer; transition: box-shadow .15s; }
+#mount .nt-av:hover { box-shadow: 0 0 0 4px rgba(255, 115, 60, 0.35); }
+.graphic.dragover #mount .nt-av { box-shadow: 0 0 0 4px rgba(255, 115, 60, 0.35); }

@@ -116,8 +116,19 @@
     }
 
     function img(el, cs) {
-      var r = el.getBoundingClientRect(), c = document.createElement('canvas');
-      c.width = el.naturalWidth; c.height = el.naturalHeight; var cx = c.getContext('2d'); if (cs.filter && cs.filter !== 'none') cx.filter = cs.filter; cx.drawImage(el, 0, 0);
+      var r = el.getBoundingClientRect(), c = document.createElement('canvas'), cx;
+      var round = String(cs.borderTopLeftRadius).indexOf('50%') >= 0 || parseFloat(cs.borderTopLeftRadius) >= r.width / 2 - 0.5;
+      if (cs.objectFit === 'cover' || round) {   // 원형 사진(대화 유형): 보이는 크기대로 잘라 담는다
+        var k = Math.max(2, Math.min(4, el.naturalWidth / r.width));
+        c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); cx = c.getContext('2d');
+        if (round) { cx.beginPath(); cx.arc(c.width / 2, c.height / 2, Math.min(c.width, c.height) / 2, 0, Math.PI * 2); cx.clip(); }
+        var sc = Math.max(c.width / el.naturalWidth, c.height / el.naturalHeight);
+        var dw = el.naturalWidth * sc, dh = el.naturalHeight * sc;
+        if (cs.filter && cs.filter !== 'none') cx.filter = cs.filter;
+        cx.drawImage(el, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      } else {
+        c.width = el.naturalWidth; c.height = el.naturalHeight; cx = c.getContext('2d'); if (cs.filter && cs.filter !== 'none') cx.filter = cs.filter; cx.drawImage(el, 0, 0);
+      }
       var op = parseFloat(cs.opacity);
       out.push('<image x="' + X(r.left) + '" y="' + Y(r.top) + '" width="' + n(r.width) + '" height="' + n(r.height) + '"' + (op < 1 ? ' opacity="' + n(op) + '"' : '') + ' href="' + c.toDataURL('image/png') + '"/>');
     }

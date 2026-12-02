@@ -686,6 +686,121 @@
     body.appendChild(h('img', { class: 'nt-image', src: src, alt: spec.alt || spec.title || '' }));
   }
 
+  // ---------- 대화 (인터뷰·통화·회의 녹취) ----------
+  // style: bubble(말풍선 — 왼쪽 주황=취재 대상, 오른쪽 회색=기자·상대) | transcript(대본 — 흰 상자 안에 화자별 블록)
+  // people: [{id, name, side, photo, highlight}], messages: [{from, text, time, highlight} | {divider} | {omit:true}]
+  // 문장 안 **강조**는 형광펜, [[가릴 내용]]은 검은 막대(가린 글자는 그래픽·SVG에 남기지 않는다)
+  var PHONE = 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z';
+  function chatMark(t) {
+    return mark(t).replace(/\[\[(.*?)\]\]/g, function (_, raw) {
+      var n = Math.max(2, raw.replace(/<[^>]+>/g, '').length);
+      return '<span class="rd" data-raw="' + raw.replace(/"/g, '&quot;') + '" style="width:' + (n * 0.82).toFixed(2) + 'em"></span>';
+    });
+  }
+  function chatPhoto(p) { var m = window.NT_IMAGES || {}; return p ? (m[p] || p) : ''; }
+  function avatarEl(person, pi, hl) {
+    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : ''), 'data-person': pi, style: 'background:' + (hl ? C.point : C.base) });
+    var src = typeof person.photo === 'string' ? chatPhoto(person.photo) : '';
+    if (src) av.appendChild(h('img', { src: src, alt: person.name || '' }));
+    else {   // 사진이 없으면 실루엣
+      var sv = s('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
+      sv.appendChild(s('circle', { cx: 50, cy: 40, r: 17, fill: hl ? '#FFFFFF' : '#8E8E8E', 'fill-opacity': hl ? 0.85 : 1 }));
+      sv.appendChild(s('path', { d: 'M14 100c2-21 16-35 36-35s34 14 36 35z', fill: hl ? '#FFFFFF' : '#8E8E8E', 'fill-opacity': hl ? 0.85 : 1 }));
+      av.appendChild(sv);
+    }
+    return av;
+  }
+  function chatName(person, pi, icon, color) {
+    var el = h('div', { class: 'nt-cn', style: 'color:' + color });
+    if (icon === 'phone') {
+      var ic = s('svg', { viewBox: '0 0 24 24', width: '0.95em', height: '0.95em', class: 'ic' });
+      ic.appendChild(s('path', { d: PHONE, fill: color }));
+      el.appendChild(ic);
+    }
+    el.appendChild(h('span', { 'data-path': PFX + 'people.' + pi + '.name' }, esc(person.name || '')));
+    return el;
+  }
+  function chatGroups(spec) {
+    var people = spec.people || [], idx = {};
+    people.forEach(function (p, i) { if (p.id != null) idx[p.id] = i; if (p.name != null && idx[p.name] == null) idx[p.name] = i; });
+    var out = [], cur = null;
+    (spec.messages || []).forEach(function (m, j) {
+      if (typeof m === 'string') m = { text: m };
+      if (m.divider != null || m.omit) { cur = null; out.push({ kind: m.omit ? 'omit' : 'divider', m: m, j: j }); return; }
+      var pi = idx[m.from];
+      if (pi == null) { warn('messages[' + j + ']의 from "' + m.from + '"이(가) people에 없습니다.'); people.push({ id: m.from, name: String(m.from || ''), side: 'left' }); pi = people.length - 1; idx[m.from] = pi; }
+      if (cur && cur.pi === pi) cur.items.push({ m: m, j: j });
+      else { cur = { kind: 'group', pi: pi, items: [{ m: m, j: j }] }; out.push(cur); }
+    });
+    return { people: people, groups: out };
+  }
+  function chatTail(side, color) {
+    var w = u(36), t = u(22), y0 = u(34);   // y0 = 말풍선 모서리 둥글기 (CSS .nt-cb와 같게)
+    var sv = s('svg', { class: 'tail', width: w, height: y0 + t, viewBox: '0 0 ' + w + ' ' + (y0 + t) });
+    var d = side === 'right'
+      ? 'M' + w + ',0 L' + w + ',' + (y0 + t) + ' Q' + (w - u(3)) + ',' + (y0 + u(3)) + ' 0,' + y0 + ' L0,0 Z'
+      : 'M0,0 L0,' + (y0 + t) + ' Q' + u(3) + ',' + (y0 + u(3)) + ' ' + w + ',' + y0 + ' L' + w + ',0 Z';
+    sv.appendChild(s('path', { d: d, fill: color }));
+    return sv;
+  }
+  function renderChat(spec, body) {
+    var st = spec.style || 'bubble';
+    if (st !== 'bubble' && st !== 'transcript') { warn('style은 bubble 또는 transcript입니다. bubble로 그렸습니다.'); st = 'bubble'; }
+    if (!(spec.messages || []).length) { warn('messages가 비었습니다.'); return; }
+    var G = chatGroups(spec), people = G.people;
+    var nMsg = (spec.messages || []).filter(function (m) { return m && m.divider == null && !m.omit; }).length;
+    if (nMsg > 15) warn('대화가 ' + nMsg + '개입니다. 15개 이하로 줄이거나 (중략)·두 장으로 나누세요.');
+    var hlMsg = (spec.messages || []).filter(function (m) { return m && m.highlight; }).length;
+    if (hlMsg > 2) warn('강조한 발언이 ' + hlMsg + '개입니다. 1~2개만 강조하세요.');
+    var bubbleBg = C.bubble || '#DADADA';
+    var box = h('div', { class: 'nt-chat ' + st });
+    function line(kind, m, j) {
+      return kind === 'omit' ? h('div', { class: 'nt-cline omit' }, '(중략)')
+        : h('div', { class: 'nt-cline' }, '<span data-path="' + PFX + 'messages.' + j + '.divider">' + esc(m.divider) + '</span>');
+    }
+    if (st === 'bubble') {
+      G.groups.forEach(function (g, gi) {
+        if (g.kind !== 'group') { box.appendChild(line(g.kind, g.m, g.j)); return; }
+        var p = people[g.pi], side = p.side === 'right' ? 'right' : 'left', left = side === 'left';
+        var showAv = typeof p.photo === 'string' || (left && p.photo !== false);
+        var grp = h('div', { class: 'nt-cg ' + side + (showAv ? ' has-av' : '') });
+        var next = G.groups[gi + 1];
+        if (next && next.kind === 'group' && showAv && (people[next.pi].side === 'right' ? 'right' : 'left') === side) grp.classList.add('clear');
+        if (spec.showNames !== false) grp.appendChild(chatName(p, g.pi, spec.icon, left ? C.point : C.baseDark));
+        g.items.forEach(function (it, k) {
+          var row = h('div', { class: 'nt-crow' });
+          var b = h('div', { class: 'nt-cb' + (it.m.highlight ? ' hl' : ''), style: 'background:' + (left ? C.point : bubbleBg) + ';color:' + (left ? '#FFFFFF' : C.ink) });
+          b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
+          if (k === g.items.length - 1) b.appendChild(chatTail(side, left ? C.point : bubbleBg));
+          row.appendChild(b);
+          if (it.m.time) row.appendChild(h('span', { class: 'nt-ct', 'data-path': PFX + 'messages.' + it.j + '.time' }, esc(it.m.time)));
+          grp.appendChild(row);
+        });
+        if (showAv) grp.appendChild(avatarEl(p, g.pi, left));
+        box.appendChild(grp);
+      });
+    } else {
+      var card = h('div', { class: 'nt-tr-card' });
+      G.groups.forEach(function (g) {
+        if (g.kind !== 'group') { card.appendChild(line(g.kind, g.m, g.j)); return; }
+        var p = people[g.pi], hl = !!p.highlight;
+        var row = h('div', { class: 'nt-tr' + (p.photo === false ? ' no-av' : '') });
+        if (p.photo !== false) row.appendChild(avatarEl(p, g.pi, hl));
+        var c = h('div', { class: 'nt-tr-c' });
+        var nm = chatName(p, g.pi, spec.icon, hl ? C.point : C.baseDark);
+        var t0 = g.items[0].m.time;
+        if (t0) nm.appendChild(h('span', { class: 'nt-ct', 'data-path': PFX + 'messages.' + g.items[0].j + '.time' }, esc(t0)));
+        c.appendChild(nm);
+        g.items.forEach(function (it) {
+          c.appendChild(h('div', { class: 'nt-tr-t' + (it.m.highlight ? ' hl' : ''), 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
+        });
+        row.appendChild(c); card.appendChild(row);
+      });
+      box.appendChild(card);
+    }
+    body.appendChild(box);
+  }
+
   // ---------- 조합 ----------
   function renderStack(spec, body) {
     spec.blocks.forEach(function (b, i) {
@@ -695,7 +810,7 @@
     });
   }
 
-  var RENDER = { dot: renderDot, slope: renderSlope, bar: renderBar, line: renderLine, pie: renderPie, table: renderTable, timeline: renderTimeline, map: renderMap, stat: renderStat, text: renderText, image: renderImage, stack: renderStack };
+  var RENDER = { dot: renderDot, slope: renderSlope, bar: renderBar, line: renderLine, pie: renderPie, table: renderTable, timeline: renderTimeline, map: renderMap, stat: renderStat, text: renderText, image: renderImage, chat: renderChat, stack: renderStack };
 
   // ---------- 디자이너에게 넘기는 유형 ----------
   // 아래 유형은 AI·엔진으로 만들지 않고 디자이너에게 요청한다 (guide.md 6장).
@@ -731,7 +846,7 @@
     if (!F.body) F.body = { size: F.tableCell.size + 1 };
     var root = document.documentElement.style;
     root.setProperty('--font', F.family); root.setProperty('--bg', C.background);
-    ['point', 'pointDark', 'pointTint', 'ink', 'text', 'subtext', 'baseDark', 'divider', 'rule', 'panel', 'surface'].forEach(function (k) { root.setProperty('--' + k, C[k]); });
+    ['point', 'pointDark', 'pointTint', 'ink', 'text', 'subtext', 'baseDark', 'divider', 'rule', 'panel', 'surface', 'bubble'].forEach(function (k) { root.setProperty('--' + k, C[k]); });
     root.setProperty('--title-size', F.title.size + 'px'); root.setProperty('--title-weight', F.title.weight);
     root.setProperty('--title-lh', F.title.lineHeight); root.setProperty('--title-ls', F.title.letterSpacing);
     root.setProperty('--subtitle-size', F.subtitle.size + 'px'); root.setProperty('--subtitle-weight', F.subtitle.weight);
@@ -740,14 +855,16 @@
     root.setProperty('--cell-size', F.tableCell.size + 'px'); root.setProperty('--kpiValue-size', F.kpiValue.size + 'px');
     root.setProperty('--kpiLabel-size', F.kpiLabel.size + 'px');
     root.setProperty('--body-size', F.body.size + 'px'); root.setProperty('--label-size', F.label.size + 'px');
+    root.setProperty('--chat-size', (F.chat ? F.chat.size : 30) + 'px');
     root.setProperty('--u', U);
 
     var noHead = spec.type === 'image' && !spec.title && !spec.subtitle;   // 이미지만 넣는 형태: 제목 없이 로고를 이미지 위에
-    if (!spec.title && !noHead) warn('제목(title)이 없습니다.');
+    var chatNoHead = spec.type === 'chat' && !spec.title && !spec.subtitle;   // 말풍선 대화는 제목 없이도 쓴다
+    if (!spec.title && !noHead && !chatNoHead) warn('제목(title)이 없습니다.');
     else if (spec.title && spec.title.replace(/\n/g, '').length > T.limits.titleMaxChars) warn('제목이 ' + spec.title.length + '자입니다. ' + T.limits.titleMaxChars + '자 이내로 줄이거나 부제로 나누세요.');
     if (!spec.source && spec.type !== 'text') warn('출처(source)가 없습니다. 반드시 넣으세요.');
     if (/입력하세요/.test(String(spec.source || ''))) warn('출처를 실제 출처로 바꿔 주세요.');
-    if (!RENDER[spec.type]) throw new Error('지원하지 않는 type: ' + spec.type + ' (bar, line, pie, table, stat, text, image, stack). 그 밖의 유형은 디자이너에게 문의해 주세요.');
+    if (!RENDER[spec.type]) throw new Error('지원하지 않는 type: ' + spec.type + ' (bar, line, pie, table, stat, text, image, chat, stack). 그 밖의 유형은 디자이너에게 문의해 주세요.');
 
     var RL = T.rules || { top: { visible: true, width: 2 }, bottom: { visible: true, width: 1 } };
     var ruleH = function (r) { return r ? Math.max(0, Number(r.width) || 0) : 0; };
@@ -768,8 +885,9 @@
     var br = function (t) { return esc(t).replace(/\n/g, '<br>'); };   // 문구 안 줄바꿈(\n)
     header.appendChild(h('div', { class: 'nt-title', 'data-path': 'title' }, br(spec.title || '')));
     if (spec.subtitle) header.appendChild(h('div', { class: 'nt-subtitle', 'data-path': 'subtitle' }, br(spec.subtitle)));
-    if (!noHead) frame.appendChild(header); else frame.classList.add('nt-nohead');
+    if (!noHead && !chatNoHead) frame.appendChild(header); else if (noHead) frame.classList.add('nt-nohead');
     var body = h('div', { class: 'nt-body' });
+    if (chatNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(30) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
     if (spec.unit) body.appendChild(h('div', { class: 'nt-unit' }, '단위: ' + esc(spec.unit)));
     frame.appendChild(body);
     mount.appendChild(frame);

@@ -22,12 +22,14 @@
       { label: '표 본문', path: 'font.tableCell.size', min: 14, max: 36, step: 1, unit: 'px' },
       { label: '숫자 카드 값', path: 'font.kpiValue.size', min: 36, max: 100, step: 1, unit: 'px' },
       { label: '숫자 카드 이름', path: 'font.kpiLabel.size', min: 14, max: 36, step: 1, unit: 'px' },
-      { label: '출처·주석', path: 'font.source.size', min: 12, max: 32, step: 1, unit: 'px' }
+      { label: '출처·주석', path: 'font.source.size', min: 12, max: 32, step: 1, unit: 'px' },
+      { label: '대화 글자', path: 'font.chat.size', min: 18, max: 44, step: 1, unit: 'px' }
     ] },
     { title: '색', note: '강조색은 지금 고른 강조색 세트에 적용', rows: [
       { label: '그래픽 배경', path: 'color.background', type: 'color' },
       { label: '숫자 카드 상자', path: 'color.panel', type: 'color' },
-      { label: '텍스트 강조 상자', path: 'color.surface', type: 'color' },
+      { label: '텍스트 강조·대본 상자', path: 'color.surface', type: 'color' },
+      { label: '대화 말풍선(오른쪽)', path: 'color.bubble', type: 'color' },
       { label: '강조', path: 'accents.{ACC}.point', type: 'color' },
       { label: '강조 글자', path: 'accents.{ACC}.pointDark', type: 'color' },
       { label: '강조 배경', path: 'accents.{ACC}.pointTint', type: 'color' },

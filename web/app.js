@@ -7,7 +7,8 @@
   var BASE = '../';
   var EXAMPLES = [
     ['bar-horizontal', '가로 막대'], ['bar-vertical', '세로 막대'], ['line', '꺾은선'],
-    ['line-multi', '꺾은선 여러 개'], ['pie', '원그래프'], ['table', '표'], ['stat-table', '숫자 카드 + 표'], ['text', '텍스트 강조']
+    ['line-multi', '꺾은선 여러 개'], ['pie', '원그래프'], ['table', '표'], ['stat-table', '숫자 카드 + 표'], ['text', '텍스트 강조'],
+    ['chat-interview', '대화 - 인터뷰'], ['chat-call', '대화 - 전화 통화'], ['chat-transcript', '대화 - 회의 녹취']
   ];
   var SPEC_URL = 'https://raw.githubusercontent.com/Newstapa/design-system/main/for-ai/json-spec.md';
   var SHORT_PROMPT = '아래 주소의 뉴스타파 그래픽 지침을 읽고, 그 형식에 맞는 JSON을 만들어 주세요.\n' + SPEC_URL + '\n\n[기사 또는 데이터]\n';
@@ -69,7 +70,7 @@
   // ---------- 미리보기에서 글자 고치기 ----------
   // 그림(막대·꺾은선·원)이 없는 유형(텍스트 강조·표·숫자 카드, 이들로만 된 stack)에서만 켠다.
   // 고칠 수 있는 글자에는 엔진이 data-path(JSON 경로)를 달아 둔다. 엔터는 줄바꿈, **강조**는 유지.
-  var EDITABLE_TYPES = ['text', 'table', 'stat', 'image'];
+  var EDITABLE_TYPES = ['text', 'table', 'stat', 'image', 'chat'];
   function isEditable(spec) {
     if (!spec) return false;
     if (spec.type === 'stack') return (spec.blocks || []).length > 0 && spec.blocks.every(function (b) { return EDITABLE_TYPES.indexOf(b.type) >= 0; });
@@ -87,6 +88,7 @@
         if (c.nodeType === 3) out += c.nodeValue;
         else if (c.nodeName === 'BR') out += '\n';
         else if (c.nodeName === 'B' && c.classList.contains('mk')) { out += '**'; walk(c); out += '**'; }
+        else if (c.nodeName === 'SPAN' && c.classList.contains('rd')) out += '[[' + (c.getAttribute('data-raw') || '가림') + ']]';
         else if (c.nodeName === 'DIV' || c.nodeName === 'P') { if (out && !/\n$/.test(out)) out += '\n'; walk(c); }
         else walk(c);
       });
@@ -136,13 +138,30 @@
   // ---------- 이미지 넣기 (버튼 또는 미리보기에 끌어다 놓기) ----------
   window.NT_IMAGES = window.NT_IMAGES || {};
   var uploadVia = 'button';
-  function useImage(file) {
+  // 대화 유형이면 사진을 인물(people)에 넣는다: 누른·끌어다 놓은 동그라미의 인물, 아니면 사진이 빈 첫 인물
+  function chatTarget(spec, idx) {
+    var ps = spec.people || [];
+    if (idx != null && ps[idx]) return idx;
+    for (var i = 0; i < ps.length; i++) if (typeof ps[i].photo !== 'string' && ps[i].photo !== false && ps[i].side !== 'right') return i;
+    for (i = 0; i < ps.length; i++) if (ps[i].photo !== false && ps[i].side !== 'right') return i;
+    return ps.length ? 0 : null;
+  }
+  function useImage(file, personIdx) {
     if (!file || !/^image\//.test(file.type)) { toast('이미지 파일(JPG·PNG 등)만 넣을 수 있습니다.'); return; }
     var rd = new FileReader();
     rd.onload = function () {
       var name = file.name || 'image';
       window.NT_IMAGES[name] = rd.result;
       var spec = null; try { spec = extractJSON(specEl.value); } catch (e) {}
+      if (spec && spec.type === 'chat') {
+        var pi = chatTarget(spec, personIdx);
+        if (pi == null) { toast('people에 인물을 먼저 넣어 주세요.'); return; }
+        spec.people[pi].photo = name;
+        specEl.value = JSON.stringify(spec, null, 2);
+        render(); track('image_upload', { method: uploadVia, file_type: file.type, graphic_type: 'chat' });
+        toast((spec.people[pi].name || '인물') + ' 사진을 넣었습니다. 다른 인물은 동그라미를 눌러 넣으세요.');
+        return;
+      }
       if (spec && spec.type === 'image') spec.image = name;
       else spec = { type: 'image', image: name, source: '출처를 입력하세요' };
       specEl.value = JSON.stringify(spec, null, 2);
@@ -158,7 +177,21 @@
     var fig = document.querySelector('.graphic');
     ['dragenter', 'dragover'].forEach(function (t) { fig.addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); fig.classList.add('dragover'); } }); });
     ['dragleave', 'drop'].forEach(function (t) { fig.addEventListener(t, function () { fig.classList.remove('dragover'); }); });
-    fig.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); uploadVia = 'drop'; useImage(e.dataTransfer.files[0]); } });
+    fig.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        e.preventDefault(); uploadVia = 'drop';
+        var av = e.target.closest && e.target.closest('.nt-av');
+        useImage(e.dataTransfer.files[0], av ? Number(av.getAttribute('data-person')) : null);
+      }
+    });
+    // 대화 유형: 사진 동그라미를 누르면 그 인물 사진을 고른다
+    var avInput = document.createElement('input'); avInput.type = 'file'; avInput.accept = 'image/*'; avInput.hidden = true; document.body.appendChild(avInput);
+    var avIdx = null;
+    avInput.addEventListener('change', function () { uploadVia = 'avatar'; useImage(avInput.files[0], avIdx); avInput.value = ''; });
+    mount.addEventListener('click', function (e) {
+      var av = e.target.closest && e.target.closest('.nt-av'); if (!av) return;
+      avIdx = Number(av.getAttribute('data-person')); avInput.click();
+    });
     // 이미지가 다 읽힌 뒤 크기 다시 맞추기
     mount.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') fit(); }, true);
   }
@@ -298,6 +331,7 @@
       } else {
         var outSpec = JSON.parse(JSON.stringify(spec));
         if (outSpec.type === 'image' && window.NT_IMAGES && window.NT_IMAGES[outSpec.image]) outSpec.image = window.NT_IMAGES[outSpec.image];   // 다시 불러올 수 있게 이미지를 JSON 안에 담는다
+        if (outSpec.type === 'chat') (outSpec.people || []).forEach(function (p) { if (typeof p.photo === 'string' && window.NT_IMAGES && window.NT_IMAGES[p.photo]) p.photo = window.NT_IMAGES[p.photo]; });
         download(new Blob([JSON.stringify(outSpec, null, 2) + '\n'], { type: 'application/json' }), name);
       }
       var sz = outSize();

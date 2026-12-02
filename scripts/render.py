@@ -29,14 +29,24 @@ def build_html(spec: dict, base: pathlib.Path = ROOT) -> str:
     if spec.get("type") == "map" or any(b.get("type") == "map" for b in spec.get("blocks", [])):
         geo = "window.NT_GEO_KOREA=" + (ROOT / "assets/maps/korea-sido.geo.json").read_text(encoding="utf-8") + ";"
     # 이미지 유형: 로컬 파일이면 data URL로 넣는다 (spec 파일 기준 상대 경로)
+    # 대화 유형: 인물 사진(people[].photo)도 같은 방식
     imgs = ""
-    im = spec.get("image")
-    if spec.get("type") == "image" and im and not str(im).startswith(("data:", "http://", "https://")):
+    refs = []
+    if spec.get("type") == "image" and spec.get("image"):
+        refs.append(spec["image"])
+    if spec.get("type") == "chat":
+        refs += [p["photo"] for p in spec.get("people", []) if isinstance(p, dict) and isinstance(p.get("photo"), str)]
+    found = {}
+    for im in refs:
+        if str(im).startswith(("data:", "http://", "https://")):
+            continue
         ip = (base / im) if not pathlib.Path(im).is_absolute() else pathlib.Path(im)
         if ip.exists():
             import mimetypes
             mt = mimetypes.guess_type(str(ip))[0] or "image/png"
-            imgs = "window.NT_IMAGES=" + json.dumps({im: f"data:{mt};base64," + base64.b64encode(ip.read_bytes()).decode()}) + ";"
+            found[im] = f"data:{mt};base64," + base64.b64encode(ip.read_bytes()).decode()
+    if found:
+        imgs = "window.NT_IMAGES=" + json.dumps(found) + ";"
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <style>{css}</style></head><body><div id="mount"></div>
 <script>window.NT_LOGO_SRC='data:image/png;base64,{logo}';{geo}{imgs}</script>
