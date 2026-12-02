@@ -906,7 +906,7 @@
       var lgStyle = 'width:' + T.logo.width + 'px;opacity:' + T.logo.opacity + ';';
       if (msgrNoHead) {   // 메신저 배경 오른쪽 위 안쪽에, 반투명 검정 로고
         lgTop = pad.top + ruleH(RL.top) + u(28); lgRight = u(32);
-        lgStyle = 'width:' + T.logo.width + 'px;opacity:0.42;filter:brightness(0);';
+        lgStyle = 'width:' + T.logo.width + 'px;opacity:' + (spec.app === 'telegram' ? 0.8 : 0.42) + ';filter:brightness(0);';   // 텔레그램은 무늬가 복잡해 진하게
       }
       if (noHead) {   // 이미지 오른쪽 위 안쪽에, 흰색(또는 검정) 로고
         lgTop = pad.top + ruleH(RL.top) + u(28); lgRight = u(32);
