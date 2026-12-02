@@ -893,7 +893,7 @@
     var msgrNoHead = chatNoHead && spec.style !== 'transcript' && (spec.app === 'kakao' || spec.app === 'telegram');   // 메신저 화면: 배경이 위 선 바로 아래부터 꽉 차고 로고는 그 위에
     if (!spec.title && !noHead && !chatNoHead) warn('제목(title)이 없습니다.');
     else if (spec.title && spec.title.replace(/\n/g, '').length > T.limits.titleMaxChars) warn('제목이 ' + spec.title.length + '자입니다. ' + T.limits.titleMaxChars + '자 이내로 줄이거나 부제로 나누세요.');
-    if (!spec.source && spec.type !== 'text') warn('출처(source)가 없습니다. 반드시 넣으세요.');
+    if (!spec.source && spec.type !== 'text' && spec.type !== 'image') warn('출처(source)가 없습니다. 반드시 넣으세요.');
     if (/입력하세요/.test(String(spec.source || ''))) warn('출처를 실제 출처로 바꿔 주세요.');
     if (!RENDER[spec.type]) throw new Error('지원하지 않는 type: ' + spec.type + ' (bar, line, pie, table, stat, text, image, chat, stack). 그 밖의 유형은 디자이너에게 문의해 주세요.');
 

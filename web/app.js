@@ -176,11 +176,11 @@
       }
       imageMode = false;
       if (spec && spec.type === 'image') spec.image = name;
-      else spec = { type: 'image', image: name, source: '출처를 입력하세요' };
+      else spec = { type: 'image', image: name };
       specEl.value = JSON.stringify(spec, null, 2);
       $('example').value = 'image';
       render(); track('image_upload', { method: uploadVia, file_type: file.type });
-      toast('이미지를 넣었습니다. 제목이 필요하면 JSON에 "title"을 넣으세요. 출처를 눌러 고칠 수 있습니다.');
+      toast('이미지를 넣었습니다. 바꾸려면 미리보기 위 "이미지 교체"를 누르세요.');
     };
     rd.readAsDataURL(file);
   }
@@ -188,6 +188,11 @@
     var inp = $('imageFile');
     inp.addEventListener('change', function () { uploadVia = 'button'; useImage(inp.files[0]); inp.value = ''; });
     emptyEl.addEventListener('click', function (e) { if (e.target.closest('.pick-btn')) inp.click(); });
+    // 이미지형: 미리보기 위 '이미지 교체'·'삭제' (저장 파일에는 들어가지 않음)
+    $('imgReplace').addEventListener('click', function () { uploadVia = 'replace'; inp.click(); });
+    $('imgDelete').addEventListener('click', function () {
+      imageMode = true; specEl.value = ''; $('example').value = 'image'; render(); track('image_delete');
+    });
     mount.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.nt-image-empty')) inp.click(); });   // 이미지가 빈 image 유형
     var fig = document.querySelector('.graphic');
     ['dragenter', 'dragover'].forEach(function (t) { fig.addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); fig.classList.add('dragover'); } }); });
@@ -228,7 +233,7 @@
   async function render() {
     var text = specEl.value.trim();
     if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML;
-    if (!text) { resetEmpty(); mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true; msgEl.innerHTML = ''; fit(); return; }
+    if (!text) { $('imgTools').hidden = true; resetEmpty(); mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true; msgEl.innerHTML = ''; fit(); return; }
     var spec;
     try { spec = extractJSON(text); } catch (e) { if (pendingPaste) { pendingPaste = false; track('json_error'); } showMessages(e.message); saveBtn.disabled = true; return; }
     try {
@@ -244,9 +249,10 @@
       showMessages(null, warns);
       if (pendingPaste) { pendingPaste = false; track('json_paste', { graphic_type: spec.type, warnings: warns.length }); }
       enableEdit(spec);
+      $('imgTools').hidden = !(spec.type === 'image' && spec.image);
       if (window.NTTuner) NTTuner.refreshSpec(spec);
     } catch (e) {
-      mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true;
+      mount.innerHTML = ''; emptyEl.hidden = false; saveBtn.disabled = true; $('imgTools').hidden = true;
       if (pendingPaste) { pendingPaste = false; track(e && e.designer ? 'designer_only_blocked' : 'render_error', { graphic_type: (spec && spec.type) || 'unknown', detail: String(e && e.designer || (e && e.message) || e).slice(0, 90) }); }
       if (e && e.designer) { emptyEl.textContent = e.message; emptyEl.classList.add('designer-note'); }
       if (e && e.designer) msgEl.innerHTML = '<div class="designer"><b>디자이너 문의가 필요한 유형</b>' + esc(e.message) + '</div>';

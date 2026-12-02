@@ -29,8 +29,8 @@ function gtag(){ dataLayer.push(arguments); }
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://newstapa.github.io/design-system/web/og-image.png">
-<link rel="stylesheet" href="../engine/nt-graphic.css?v=0.22.3">
-<link rel="stylesheet" href="app.css?v=0.22.3">
+<link rel="stylesheet" href="../engine/nt-graphic.css?v=0.22.4">
+<link rel="stylesheet" href="app.css?v=0.22.4">
 </head>
 <body>
 <script>try { if (sessionStorage.getItem('nt-admin') === '1') { document.body.classList.add('admin'); document.title = 'Tapa Chart Pro · 뉴스타파'; } } catch (e) {}</script>
@@ -115,6 +115,10 @@ function gtag(){ dataLayer.push(arguments); }
           <p>특히 지역별로 보면 차이가 더 뚜렷했다. 일부 지역은 배정된 예산의 절반도 쓰지 못했고, 반대로 몇몇 지역은 추가 예산을 요청할 만큼 수요가 몰렸다. 아래 그래픽은 그 차이를 한눈에 보여준다.</p>
         </div>
         <figure class="graphic">
+          <div id="imgTools" class="img-tools" hidden>
+            <button type="button" id="imgReplace" class="img-tool"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>이미지 교체</button>
+            <button type="button" id="imgDelete" class="img-tool"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>삭제</button>
+          </div>
           <div id="scaler" class="scaler"><div id="mount"></div></div>
           <div id="empty" class="empty">JSON을 붙여넣으면 여기에 그래픽이 나타납니다.</div>
           <input id="imageFile" type="file" accept="image/*" hidden>
@@ -188,9 +192,9 @@ function gtag(){ dataLayer.push(arguments); }
 <div id="toast" class="toast" role="status"></div>
 
 <script src="vendor/html-to-image.js"></script>
-<script src="../engine/nt-graphic.js?v=0.22.3"></script>
-<script src="../engine/nt-export-svg.js?v=0.22.3"></script>
-<script src="tuner.js?v=0.22.3"></script>
-<script src="app.js?v=0.22.3"></script>
+<script src="../engine/nt-graphic.js?v=0.22.4"></script>
+<script src="../engine/nt-export-svg.js?v=0.22.4"></script>
+<script src="tuner.js?v=0.22.4"></script>
+<script src="app.js?v=0.22.4"></script>
 </body>
 </html>

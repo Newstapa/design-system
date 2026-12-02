@@ -304,3 +304,8 @@ html.modal-open { overflow: hidden; }
 .pick > svg { color: var(--faint); }
 .pick p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--sub); }
 .pick p span { font-size: 13px; color: var(--faint); }
+/* 이미지형: 미리보기 위 교체·삭제 (저장 파일에는 들어가지 않음) */
+.img-tools { position: absolute; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 6px; }
+.img-tools[hidden] { display: none; }
+.img-tool { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(20, 22, 26, 0.78); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
+.img-tool:hover { background: rgba(20, 22, 26, 0.92); }
