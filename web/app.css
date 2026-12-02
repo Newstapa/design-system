@@ -55,7 +55,8 @@ html:has(body.admin) { background: #D9DCE1; }
 .brand-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .brand-text p { font-size: 14px; color: var(--sub); margin-top: 2px; }
 .topnav { display: flex; gap: 8px; flex: none; }
-.pill-link { font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; padding: 10px 16px; border-radius: 999px; background: var(--soft); }
+.pill-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; padding: 10px 16px; border-radius: 999px; background: var(--soft); }
+.bi { flex: none; margin-left: -2px; }
 button.pill-link { font-family: inherit; line-height: inherit; border: 0; cursor: pointer; }
 .modal-head h2 small { font-size: 0.72em; font-weight: 600; color: var(--sub); margin-left: 4px; }
 .pill-link:hover { background: #E8E9EC; }
