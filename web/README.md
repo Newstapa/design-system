@@ -11,12 +11,12 @@ AI가 만든 JSON을 붙여넣으면 뉴스타파 디자인 가이드대로 그�
 
 ## 이미지 넣기
 
-'이미지 넣기' 버튼을 누르거나 미리보기에 사진을 끌어다 놓으면, 사진이 뉴스타파 틀(위 가로선, 오른쪽 위 로고, 아래 출처)에 들어갑니다.
+예시 목록에서 '이미지 (사진·캡처)'를 고르면 미리보기 자리에 '이미지 선택' 버튼이 나옵니다. 버튼으로 고르거나 그 자리에 사진을 끌어다 놓으면, 사진이 뉴스타파 틀(위 가로선, 오른쪽 위 로고, 아래 출처)에 들어갑니다. 미리보기가 비어 있을 때는 예시를 고르지 않고 바로 끌어다 놓아도 됩니다.
 제목이 필요하면 JSON에 `"title"`을 넣고, 출처는 미리보기에서 눌러 고칩니다. 다운로드 팝업에서 받은 JSON에는 사진이 함께 담겨 있어서 다시 붙여넣으면 그대로 불러옵니다.
 
 ## 대화 유형의 인물 사진
 
-대화(`type: "chat"`) 미리보기에서 사진 동그라미를 누르면 그 인물의 사진을 고를 수 있습니다. 동그라미에 사진을 끌어다 놓아도 됩니다. '이미지 넣기' 버튼은 사진이 비어 있는 첫 인물(왼쪽)에 넣습니다.
+대화(`type: "chat"`) 미리보기에서 사진 동그라미를 누르면 그 인물의 사진을 고를 수 있습니다. 동그라미에 사진을 끌어다 놓아도 됩니다. 미리보기의 다른 곳에 끌어다 놓으면 사진이 비어 있는 첫 인물(왼쪽)에 넣습니다.
 사진은 원형으로 잘립니다. 배경을 지운 PNG를 넣으면 주황(대본형의 다른 인물은 회색) 원 위에 인물만 얹힙니다. 받은 JSON에는 사진이 함께 담깁니다.
 
 ## 사용 통계 (Google Analytics 4)
@@ -31,7 +31,7 @@ AI가 만든 JSON을 붙여넣으면 뉴스타파 디자인 가이드대로 그�
 | json_error / render_error / designer_only_blocked | 붙여넣은 JSON이 잘못됨 / 그리기 실패 / 디자이너에게 넘길 유형 | graphic_type, detail |
 | download_open | 다운로드 팝업 열기 | |
 | graphic_download / download_error | 팝업에서 파일 하나를 받음 | file_format(jpg·svg·json), graphic_type, accent, image_height, has_title |
-| image_upload | 이미지 넣기·인물 사진 | method(button·drop·avatar), file_type, graphic_type(chat일 때) |
+| image_upload | 이미지 선택·인물 사진 | method(button·drop·avatar), file_type, graphic_type(chat일 때) |
 | example_load / accent_change | 예시 불러오기 / 강조색 변경 | example_name / accent |
 | inline_edit / article_text_edit | 미리보기 글자 고치기 / 기사 본문 고치기(세션당 1번) | field, graphic_type |
 | preview_view | PC·모바일 전환 | view |

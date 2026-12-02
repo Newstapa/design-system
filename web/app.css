@@ -149,9 +149,6 @@ html.modal-open { overflow: hidden; }
 .dl-txt b { font-size: 16px; font-weight: 700; }
 .dl-txt span { font-size: 14px; color: var(--sub); line-height: 1.5; }
 .dl-list .btn { flex: none; min-width: 104px; }
-.upload-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.upload-btn:hover { background: #E7E9ED; }
-.upload-btn svg { flex: none; color: var(--sub); }
 .graphic.dragover .empty, .graphic.dragover #mount { outline: 3px dashed var(--accent); outline-offset: 6px; }
 .btn:focus-visible, .select select:focus-visible, .tab:focus-visible, .pill-link:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }
 
@@ -301,3 +298,9 @@ html.modal-open { overflow: hidden; }
 #mount .nt-av { cursor: pointer; transition: box-shadow .15s; }
 #mount .nt-av:hover { box-shadow: 0 0 0 4px rgba(255, 115, 60, 0.35); }
 .graphic.dragover #mount .nt-av { box-shadow: 0 0 0 4px rgba(255, 115, 60, 0.35); }
+/* 이미지형: 빈 미리보기 자리의 이미지 선택 */
+.graphic:has(.empty.picker:not([hidden])) { min-height: 320px; }
+.pick { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pick > svg { color: var(--faint); }
+.pick p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--sub); }
+.pick p span { font-size: 13px; color: var(--faint); }

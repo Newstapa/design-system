@@ -66,7 +66,18 @@
   }
 
   var EMPTY_HTML = null;
-  function resetEmpty() { if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML; emptyEl.innerHTML = EMPTY_HTML; emptyEl.classList.remove('designer-note'); }
+  // 예시에서 '이미지'를 고르면 빈 미리보기 자리에 이미지 선택 버튼을 띄운다 (끌어다 놓기도 됨)
+  var imageMode = false;
+  var PICK_HTML = '<div class="pick">' +
+    '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>' +
+    '<button type="button" class="btn primary pick-btn">이미지 선택</button>' +
+    '<p>또는 사진·캡처 파일을 여기로 끌어다 놓으세요<br><span>뉴스타파 틀(위 가로선, 로고, 출처)에 들어갑니다</span></p></div>';
+  function resetEmpty() {
+    if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML;
+    emptyEl.innerHTML = imageMode ? PICK_HTML : EMPTY_HTML;
+    emptyEl.classList.toggle('picker', imageMode);
+    emptyEl.classList.remove('designer-note');
+  }
   // ---------- 미리보기에서 글자 고치기 ----------
   // 그림(막대·꺾은선·원)이 없는 유형(텍스트 강조·표·숫자 카드, 이들로만 된 stack)에서만 켠다.
   // 고칠 수 있는 글자에는 엔진이 data-path(JSON 경로)를 달아 둔다. 엔터는 줄바꿈, **강조**는 유지.
@@ -162,10 +173,11 @@
         toast((spec.people[pi].name || '인물') + ' 사진을 넣었습니다. 다른 인물은 동그라미를 눌러 넣으세요.');
         return;
       }
+      imageMode = false;
       if (spec && spec.type === 'image') spec.image = name;
       else spec = { type: 'image', image: name, source: '출처를 입력하세요' };
       specEl.value = JSON.stringify(spec, null, 2);
-      $('example').value = '';
+      $('example').value = 'image';
       render(); track('image_upload', { method: uploadVia, file_type: file.type });
       toast('이미지를 넣었습니다. 제목이 필요하면 JSON에 "title"을 넣으세요. 출처를 눌러 고칠 수 있습니다.');
     };
@@ -174,6 +186,8 @@
   function setupImageInput() {
     var inp = $('imageFile');
     inp.addEventListener('change', function () { uploadVia = 'button'; useImage(inp.files[0]); inp.value = ''; });
+    emptyEl.addEventListener('click', function (e) { if (e.target.closest('.pick-btn')) inp.click(); });
+    mount.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.nt-image-empty')) inp.click(); });   // 이미지가 빈 image 유형
     var fig = document.querySelector('.graphic');
     ['dragenter', 'dragover'].forEach(function (t) { fig.addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); fig.classList.add('dragover'); } }); });
     ['dragleave', 'drop'].forEach(function (t) { fig.addEventListener(t, function () { fig.classList.remove('dragover'); }); });
@@ -382,6 +396,10 @@
 
   async function loadExample(name) {
     if (!name) return;
+    if (name === 'image') {   // 이미지형: JSON 없이 사진만 넣는다
+      imageMode = true; specEl.value = ''; render(); track('example_load', { example_name: 'image' }); return;
+    }
+    imageMode = false;
     var txt = await (await fetch(BASE + 'examples/' + name + '.json')).text();
     specEl.value = txt; render(); track('example_load', { example_name: name });
   }
@@ -454,6 +472,7 @@
   async function init() {
     var sel = $('example');
     EXAMPLES.forEach(function (e) { var o = document.createElement('option'); o.value = e[0]; o.textContent = e[1]; sel.appendChild(o); });
+    var io = document.createElement('option'); io.value = 'image'; io.textContent = '이미지 (사진·캡처)'; sel.appendChild(io);
     sel.addEventListener('change', function () { loadExample(sel.value); });
     specEl.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 300); });
     specEl.addEventListener('paste', function () { pendingPaste = true; });
