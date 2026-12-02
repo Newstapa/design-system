@@ -31,6 +31,7 @@ function gtag(){ dataLayer.push(arguments); }
 <meta name="twitter:image" content="https://newstapa.github.io/design-system/web/og-image.png">
 <link rel="stylesheet" href="../engine/nt-graphic.css?v=0.22.15">
 <link rel="stylesheet" href="app.css?v=0.22.15">
+<link rel="stylesheet" href="guide-modal.css?v=0.22.17">
 </head>
 <body>
 <script>try { if (sessionStorage.getItem('nt-admin') === '1') { document.body.classList.add('admin'); document.title = 'Tapa Chart Pro · 뉴스타파'; } } catch (e) {}</script>
@@ -44,6 +45,7 @@ function gtag(){ dataLayer.push(arguments); }
     </div>
   </div>
   <nav class="topnav">
+    <button class="pill-link" id="guideInfo" type="button" aria-haspopup="dialog" aria-controls="guideDialog">이용 가이드</button>
     <a class="pill-link admin-only" href="https://github.com/Newstapa/design-system/blob/main/guide.md" target="_blank" rel="noopener">디자인 가이드</a>
     <a class="pill-link admin-only" href="https://github.com/Newstapa/design-system" target="_blank" rel="noopener">GitHub</a>
     <button id="skillInfo" class="pill-link primary" type="button" aria-haspopup="dialog" title="스킬 적용 방법 보기 · 다운로드"><svg class="bi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 1 0 0 4H18v3a1 1 0 0 1-1 1h-3v-1.5a2 2 0 1 0-4 0V18H7a1 1 0 0 1-1-1v-3h1.5a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1h3z"/></svg>스킬 다운로드</button>
@@ -189,6 +191,14 @@ function gtag(){ dataLayer.push(arguments); }
   </div>
 </dialog>
 
+<dialog id="guideDialog" class="guide-modal" aria-labelledby="guideDialogTitle">
+  <div class="guide-modal-head">
+    <h2 id="guideDialogTitle">이용 가이드</h2>
+    <button class="icon-btn" id="closeGuide" type="button" aria-label="이용 가이드 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <iframe id="guideFrame" title="Tapa Chart 이용 가이드"></iframe>
+</dialog>
+
 <div id="toast" class="toast" role="status"></div>
 
 <script src="vendor/html-to-image.js"></script>
@@ -196,5 +206,6 @@ function gtag(){ dataLayer.push(arguments); }
 <script src="../engine/nt-export-svg.js?v=0.22.15"></script>
 <script src="tuner.js?v=0.22.15"></script>
 <script src="app.js?v=0.22.15"></script>
+<script src="guide-modal.js?v=0.22.17"></script>
 </body>
 </html>
