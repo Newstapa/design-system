@@ -697,17 +697,23 @@
       return '<span class="rd" data-raw="' + raw.replace(/"/g, '&quot;') + '" style="width:' + (n * 0.82).toFixed(2) + 'em"></span>';
     });
   }
+  var avSeq = 0;
   function chatPhoto(p) { var m = window.NT_IMAGES || {}; return p ? (m[p] || p) : ''; }
   function avatarEl(person, pi, hl, kakao) {
-    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? (C.kakaoAvatar || '#A3B6CA') : hl ? C.point : C.base) });
+    var av = h('div', { class: 'nt-av' + (hl ? ' hl' : '') + (kakao ? ' sq' : ''), 'data-person': pi, style: 'background:' + (kakao ? (C.kakaoAvatar || '#BDBDBD') : hl ? C.point : C.base) });
     if (kakao) hl = true;   // 카카오톡 기본 프로필: 흰 실루엣
     var src = typeof person.photo === 'string' ? chatPhoto(person.photo) : '';
     if (src) av.appendChild(h('img', { src: src, alt: person.name || '' }));
     else {   // 사진이 없으면 실루엣
       var sv = s('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
+      // SVG 저장에서도 프로필 모양 밖으로 나가지 않게 실루엣을 직접 잘라 둔다
+      var cid = 'ntav' + (++avSeq), defs = s('defs'), cp = s('clipPath', { id: cid });
+      cp.appendChild(kakao ? s('rect', { x: 0, y: 0, width: 100, height: 100, rx: 38 }) : s('circle', { cx: 50, cy: 50, r: 50 }));
+      defs.appendChild(cp); sv.appendChild(defs);
+      var gq = s('g', { 'clip-path': 'url(#' + cid + ')' }); sv.appendChild(gq); sv = gq;
       sv.appendChild(s('circle', { cx: 50, cy: 40, r: 17, fill: hl ? '#FFFFFF' : '#8E8E8E', 'fill-opacity': hl ? 0.85 : 1 }));
       sv.appendChild(s('path', { d: 'M14 100c2-21 16-35 36-35s34 14 36 35z', fill: hl ? '#FFFFFF' : '#8E8E8E', 'fill-opacity': hl ? 0.85 : 1 }));
-      av.appendChild(sv);
+      av.appendChild(sv.parentNode);
     }
     return av;
   }
@@ -770,17 +776,22 @@
       G.groups.forEach(function (g, gi) {
         if (g.kind !== 'group') { box.appendChild(line(g.kind, g.m, g.j)); return; }
         var p = people[g.pi], side = p.side === 'right' ? 'right' : 'left', left = side === 'left';
-        var showAv = kakao ? left && p.photo !== false : typeof p.photo === 'string' || (left && p.photo !== false);
+        var showAv = kakao ? p.photo !== false : typeof p.photo === 'string' || (left && p.photo !== false);
         var grp = h('div', { class: 'nt-cg ' + side + (showAv ? ' has-av' : '') });
         var next = G.groups[gi + 1];
         if (next && next.kind === 'group' && showAv && (people[next.pi].side === 'right' ? 'right' : 'left') === side) grp.classList.add('clear');
-        if (spec.showNames !== false && !(kakao && !left)) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.text : left ? C.point : C.baseDark));
+        if (spec.showNames !== false) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.ink : left ? C.point : C.baseDark));
         g.items.forEach(function (it, k) {
           var row = h('div', { class: 'nt-crow' });
           var bg = kakao ? (left ? (C.kakaoOther || '#FFFFFF') : (C.kakaoMe || '#FDEA55')) : left ? C.point : bubbleBg;
           var b = h('div', { class: 'nt-cb' + (it.m.highlight ? ' hl' : ''), style: 'background:' + bg + ';color:' + (left && !kakao ? '#FFFFFF' : C.ink) });
           b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
           if (!kakao && k === g.items.length - 1) b.appendChild(chatTail(side, bg));
+          if (kakao && k === 0) {   // 카카오톡: 첫 말풍선 위쪽에 프로필 쪽을 가리키는 작은 꼬리
+            var tw = u(16), th = u(14), tl = s('svg', { class: 'ktail', width: tw, height: th, viewBox: '0 0 ' + tw + ' ' + th });
+            tl.appendChild(s('path', { d: left ? 'M0,0 L' + (tw + 1) + ',0 L' + (tw + 1) + ',' + th + ' Z' : 'M' + tw + ',0 L-1,0 L-1,' + th + ' Z', fill: bg }));
+            b.appendChild(tl);
+          }
           row.appendChild(b);
           if (it.m.time) row.appendChild(h('span', { class: 'nt-ct', 'data-path': PFX + 'messages.' + it.j + '.time' }, esc(it.m.time)));
           grp.appendChild(row);

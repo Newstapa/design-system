@@ -170,7 +170,7 @@
         spec.people[pi].photo = name;
         specEl.value = JSON.stringify(spec, null, 2);
         render(); track('image_upload', { method: uploadVia, file_type: file.type, graphic_type: 'chat' });
-        toast((spec.people[pi].name || '인물') + ' 사진을 넣었습니다. 다른 인물은 동그라미를 눌러 넣으세요.');
+        toast((spec.people[pi].name || '인물') + ' 사진을 넣었습니다. 다른 인물은 사진 자리를 눌러 넣으세요.');
         return;
       }
       imageMode = false;

@@ -112,7 +112,10 @@
         }
       });
       var inner = Array.prototype.map.call(clone.childNodes, function (c) { return c.outerHTML || ''; }).join('');
-      out.push('<g transform="translate(' + X(r.left) + ',' + Y(r.top) + ')">' + inner + '</g>');
+      // viewBox가 실제 크기와 다르면(아이콘·프로필 실루엣 등) 비율을 맞춘다
+      var vb = svg.viewBox && svg.viewBox.baseVal, tf = 'translate(' + X(r.left) + ',' + Y(r.top) + ')';
+      if (vb && vb.width && vb.height && (Math.abs(vb.width - r.width) > 0.5 || Math.abs(vb.height - r.height) > 0.5 || vb.x || vb.y)) tf += ' scale(' + n(r.width / vb.width) + ',' + n(r.height / vb.height) + ') translate(' + n(-vb.x) + ',' + n(-vb.y) + ')';
+      out.push('<g transform="' + tf + '">' + inner + '</g>');
     }
 
     function img(el, cs) {
