@@ -310,8 +310,10 @@ html.modal-open { overflow: hidden; }
 .img-tool { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(20, 22, 26, 0.78); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
 .img-tool:hover { background: rgba(20, 22, 26, 0.92); }
 /* 일반 모드: 탭이 하나(JSON)뿐이라 버튼이 아닌 제목처럼 ('기사 미리보기'와 같은 모양) */
-body:not(.admin) .tabs { padding: 0; background: transparent; }
-body:not(.admin) .tab.active { background: transparent; color: var(--text); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; padding: 0; height: auto; cursor: default; }
+body:not(.admin) .editor .tabs { padding: 0; background: transparent; }
+body:not(.admin) .editor .tab.active { background: transparent; color: var(--text); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; padding: 0; height: auto; cursor: default; }
 /* 스킬 다운로드는 보조 버튼으로 (가장 눈에 띄는 버튼은 요청문 복사·다운로드) */
 #skillInfo.pill-link.primary { background: var(--soft); color: var(--text); }
 #skillInfo.pill-link.primary:hover { background: #E8E9EC; }
+/* PC·모바일 전환: 바탕과 구분되게 테두리 */
+.tabs:has(.view-tab) { border: 1px solid #D5D8DE; background: #FFFFFF; }
