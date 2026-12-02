@@ -890,6 +890,7 @@
 
     var noHead = spec.type === 'image' && !spec.title && !spec.subtitle;   // 이미지만 넣는 형태: 제목 없이 로고를 이미지 위에
     var chatNoHead = spec.type === 'chat' && !spec.title && !spec.subtitle;   // 말풍선 대화는 제목 없이도 쓴다
+    var msgrNoHead = chatNoHead && spec.style !== 'transcript' && (spec.app === 'kakao' || spec.app === 'telegram');   // 메신저 화면: 배경이 위 선 바로 아래부터 꽉 차고 로고는 그 위에
     if (!spec.title && !noHead && !chatNoHead) warn('제목(title)이 없습니다.');
     else if (spec.title && spec.title.replace(/\n/g, '').length > T.limits.titleMaxChars) warn('제목이 ' + spec.title.length + '자입니다. ' + T.limits.titleMaxChars + '자 이내로 줄이거나 부제로 나누세요.');
     if (!spec.source && spec.type !== 'text') warn('출처(source)가 없습니다. 반드시 넣으세요.');
@@ -903,6 +904,10 @@
     if (spec.logo !== false) {
       var lgTop = pad.top + ruleH(RL.top) + u(24) + F.title.size * 0.08, lgRight = (T.logo.right != null ? T.logo.right : pad.side);
       var lgStyle = 'width:' + T.logo.width + 'px;opacity:' + T.logo.opacity + ';';
+      if (msgrNoHead) {   // 메신저 배경 오른쪽 위 안쪽에, 반투명 검정 로고
+        lgTop = pad.top + ruleH(RL.top) + u(28); lgRight = u(32);
+        lgStyle = 'width:' + T.logo.width + 'px;opacity:0.42;filter:brightness(0);';
+      }
       if (noHead) {   // 이미지 오른쪽 위 안쪽에, 흰색(또는 검정) 로고
         lgTop = pad.top + ruleH(RL.top) + u(28); lgRight = u(32);
         lgStyle = 'width:' + T.logo.width + 'px;opacity:0.92;' + (spec.logoColor === 'black' ? 'filter:brightness(0);' : 'filter:brightness(0) invert(1) drop-shadow(0 0 ' + u(6) + 'px rgba(0,0,0,0.35));');
@@ -915,9 +920,10 @@
     var br = function (t) { return esc(t).replace(/\n/g, '<br>'); };   // 문구 안 줄바꿈(\n)
     header.appendChild(h('div', { class: 'nt-title', 'data-path': 'title' }, br(spec.title || '')));
     if (spec.subtitle) header.appendChild(h('div', { class: 'nt-subtitle', 'data-path': 'subtitle' }, br(spec.subtitle)));
-    if (!noHead && !chatNoHead) frame.appendChild(header); else if (noHead) frame.classList.add('nt-nohead');
+    if (!noHead && !chatNoHead) frame.appendChild(header); else if (noHead || msgrNoHead) frame.classList.add('nt-nohead');
+    if (msgrNoHead) { frame.classList.add('nt-msgr-top'); frame.style.setProperty('--logo-h', (spec.logo !== false ? T.logo.width * 0.385 : 0) + 'px'); }
     var body = h('div', { class: 'nt-body' });
-    if (chatNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(60) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
+    if (chatNoHead && !msgrNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(60) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
     if (spec.unit) body.appendChild(h('div', { class: 'nt-unit' }, '단위: ' + esc(spec.unit)));
     frame.appendChild(body);
     mount.appendChild(frame);
