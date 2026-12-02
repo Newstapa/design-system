@@ -796,7 +796,7 @@
           b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
           if (!kakao && k === g.items.length - 1) b.appendChild(chatTail(side, bg));
           if (M && M.tail && k === 0) {   // 카카오톡: 첫 말풍선 위 모서리에서 프로필 쪽으로 뻗은 꼬리 (모서리는 각지게 덮는다)
-            var em = F.chat ? F.chat.size : 30, R = em * M.radius, tw = em * 0.36, th = Math.max(em * 0.72, R * 1.1), TW = tw + R;   // R = 말풍선 둥글기(CSS와 같게)
+            var em = F.chat ? F.chat.size : 34, R = em * M.radius, tw = em * 0.36, th = Math.max(em * 0.72, R * 1.1), TW = tw + R;   // R = 말풍선 둥글기(CSS와 같게)
             var tl = s('svg', { class: 'ktail', width: TW, height: th, viewBox: '0 0 ' + TW + ' ' + th, style: (left ? 'left:' : 'right:') + (-tw) + 'px' });
             var X = function (x) { return left ? x : TW - x; };
             tl.appendChild(s('path', { d: 'M' + X(0) + ',0 L' + X(TW) + ',0 L' + X(TW) + ',' + th + ' L' + X(tw) + ',' + th + ' Q' + X(tw) + ',' + (th * 0.3) + ' ' + X(0) + ',0 Z', fill: bg }));
@@ -885,7 +885,7 @@
     root.setProperty('--cell-size', F.tableCell.size + 'px'); root.setProperty('--kpiValue-size', F.kpiValue.size + 'px');
     root.setProperty('--kpiLabel-size', F.kpiLabel.size + 'px');
     root.setProperty('--body-size', F.body.size + 'px'); root.setProperty('--label-size', F.label.size + 'px');
-    root.setProperty('--chat-size', (F.chat ? F.chat.size : 30) + 'px');
+    root.setProperty('--chat-size', (F.chat ? F.chat.size : 34) + 'px');
     root.setProperty('--u', U);
 
     var noHead = spec.type === 'image' && !spec.title && !spec.subtitle;   // 이미지만 넣는 형태: 제목 없이 로고를 이미지 위에
