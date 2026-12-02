@@ -933,7 +933,8 @@
     var src = Array.isArray(spec.source) ? spec.source.filter(Boolean).join(', ') : spec.source;
     if (src) foot.appendChild(h('p', null, '* 출처 : <span data-path="source">' + br(src) + '</span>'));
     if (foot.childNodes.length) frame.appendChild(foot);
-    frame.appendChild(h('div', { class: 'nt-rule-bottom', style: ruleS(RL.bottom) }));
+    var imgEnd = spec.type === 'image' && !foot.childNodes.length;   // 이미지형에 출처·주석이 없으면 이미지에서 그래픽이 끝난다 (아래 회색 띠 없음)
+    if (!(imgEnd && RL.bottom && RL.bottom.visible === false)) frame.appendChild(h('div', { class: 'nt-rule-bottom' + (imgEnd ? ' flush' : ''), style: ruleS(RL.bottom) }));
     var lgEl = frame.querySelector('.nt-logo'); if (lgEl) frame.appendChild(lgEl);   // 로고를 맨 뒤로: SVG 저장 시 이미지 위에 그려지게
     // 넘침 검사
     var fr = frame.getBoundingClientRect();
