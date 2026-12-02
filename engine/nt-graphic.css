@@ -199,7 +199,10 @@ svg text { font-family: var(--font); }
 .nt-chat.msgr { position: relative; overflow: hidden; margin: 0 calc(var(--pad-side, 0px) * -1); border-radius: 0; }   /* 좌우 여백 없이 그래픽 전체 폭 */
 .nt-msgr-top .nt-chat.msgr { padding-top: calc(28px * var(--u) + var(--logo-h, 0px) + 30px * var(--u)); }   /* 제목이 없으면 위 선 바로 아래부터, 로고 아래에서 대화 시작 */
 .nt-chat-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-.nt-chat.msgr > .nt-cg, .nt-chat.msgr > .nt-cline { position: relative; z-index: 1; }
+.nt-chat.msgr > .nt-cg, .nt-chat.msgr > .nt-cline, .nt-chat.msgr > .nt-footer { position: relative; z-index: 1; }
+.nt-chat.msgr > .nt-footer { margin-top: calc(36px * var(--u)); font-size: var(--source-size); }
+.nt-chat.kakao > .nt-footer { color: #5A6672; }
+.nt-chat.telegram > .nt-footer { color: #4E6551; }
 .nt-chat.telegram .nt-cb { border-radius: 0.75em; }
 .nt-chat.telegram .nt-av.sq, .nt-chat.telegram .nt-av.sq img { border-radius: 34%; }
 .nt-chat.telegram .nt-ct { color: #5E7B62; }
