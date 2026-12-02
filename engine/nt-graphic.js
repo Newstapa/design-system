@@ -780,16 +780,18 @@
         var grp = h('div', { class: 'nt-cg ' + side + (showAv ? ' has-av' : '') });
         var next = G.groups[gi + 1];
         if (next && next.kind === 'group' && showAv && (people[next.pi].side === 'right' ? 'right' : 'left') === side) grp.classList.add('clear');
-        if (spec.showNames !== false) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.ink : left ? C.point : C.baseDark));
+        if (spec.showNames !== false) grp.appendChild(chatName(p, g.pi, spec.icon, kakao ? C.text : left ? C.point : C.baseDark));
         g.items.forEach(function (it, k) {
           var row = h('div', { class: 'nt-crow' });
           var bg = kakao ? (left ? (C.kakaoOther || '#FFFFFF') : (C.kakaoMe || '#FDEA55')) : left ? C.point : bubbleBg;
           var b = h('div', { class: 'nt-cb' + (it.m.highlight ? ' hl' : ''), style: 'background:' + bg + ';color:' + (left && !kakao ? '#FFFFFF' : C.ink) });
           b.appendChild(h('div', { 'data-path': PFX + 'messages.' + it.j + '.text' }, chatMark(it.m.text || '')));
           if (!kakao && k === g.items.length - 1) b.appendChild(chatTail(side, bg));
-          if (kakao && k === 0) {   // 카카오톡: 첫 말풍선 위쪽에 프로필 쪽을 가리키는 작은 꼬리
-            var tw = u(16), th = u(14), tl = s('svg', { class: 'ktail', width: tw, height: th, viewBox: '0 0 ' + tw + ' ' + th });
-            tl.appendChild(s('path', { d: left ? 'M0,0 L' + (tw + 1) + ',0 L' + (tw + 1) + ',' + th + ' Z' : 'M' + tw + ',0 L-1,0 L-1,' + th + ' Z', fill: bg }));
+          if (kakao && k === 0) {   // 카카오톡: 첫 말풍선 위 모서리에서 프로필 쪽으로 뻗은 꼬리 (모서리는 각지게 덮는다)
+            var em = F.chat ? F.chat.size : 30, R = em * 0.6, tw = em * 0.36, th = em * 0.72, TW = tw + R;
+            var tl = s('svg', { class: 'ktail', width: TW, height: th, viewBox: '0 0 ' + TW + ' ' + th, style: (left ? 'left:' : 'right:') + (-tw) + 'px' });
+            var X = function (x) { return left ? x : TW - x; };
+            tl.appendChild(s('path', { d: 'M' + X(0) + ',0 L' + X(TW) + ',0 L' + X(TW) + ',' + th + ' L' + X(tw) + ',' + th + ' Q' + X(tw) + ',' + (th * 0.3) + ' ' + X(0) + ',0 Z', fill: bg }));
             b.appendChild(tl);
           }
           row.appendChild(b);
