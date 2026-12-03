@@ -549,6 +549,74 @@
     await document.fonts.load('700 20px "Pretendard Variable"');
     await document.fonts.ready;
     window.NT_APP_READY = true;
+    startTour();
+  }
+
+  // ---------- 처음 방문 안내 (요청문 복사 → JSON 넣기 → 다운로드) ----------
+  // 해당 버튼만 밝게 비추고 나머지는 어둡게. '다시 보지 않기'를 체크하고 닫으면 이 브라우저에서는 다시 띄우지 않는다.
+  // 주소 뒤에 ?tour=1을 붙이면 체크와 상관없이 다시 볼 수 있다.
+  var TOUR_KEY = 'nt-tour-off';
+  var TOUR = [
+    { el: '#copyPrompt', title: '요청문 복사', text: '이 버튼으로 요청문을 복사해 ChatGPT·Claude·Gemini 대화창에 붙여넣고, 기사나 데이터를 함께 보내세요.' },
+    { el: '#spec', title: 'JSON 넣기', text: 'AI가 답한 JSON을 이 칸에 붙여넣으면 미리보기에 그래픽이 바로 그려집니다.' },
+    { el: '#save', title: '다운로드', text: '숫자와 출처를 확인한 뒤 이 버튼으로 이미지(JPG)를 받으세요.' }
+  ];
+  function startTour() {
+    var force = /[?&]tour=1/.test(location.search), off = false;
+    try { off = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) {}
+    if (off && !force) return;
+    var i = 0;
+    var shade = document.createElement('div'); shade.className = 'tour-shade';   // 클릭 막기
+    var spot = document.createElement('div'); spot.className = 'tour-spot';
+    var tip = document.createElement('div'); tip.className = 'tour-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-live', 'polite');
+    tip.innerHTML = '<div class="tour-step"></div><div class="tour-title"></div><p class="tour-text"></p>' +
+      '<div class="tour-foot"><label class="tour-never"><input type="checkbox"> 다시 보지 않기</label>' +
+      '<span class="tour-btns"><button type="button" class="tour-close">닫기</button><button type="button" class="btn primary tour-next">다음</button></span></div>';
+    document.body.appendChild(shade); document.body.appendChild(spot); document.body.appendChild(tip);
+    var never = tip.querySelector('input');
+    function place() {
+      var t = document.querySelector(TOUR[i].el); if (!t) return;
+      var r = t.getBoundingClientRect(), pad = 8, vh = window.innerHeight, vw = window.innerWidth;
+      var top = Math.max(4, r.top - pad), bottom = Math.min(vh - 4, r.bottom + pad);
+      spot.style.left = (r.left - pad) + 'px'; spot.style.top = top + 'px';
+      spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = Math.max(0, bottom - top) + 'px';
+      var tw = Math.min(340, vw - 24), th = tip.offsetHeight;
+      tip.style.width = tw + 'px';
+      var left = Math.min(Math.max(12, r.left), vw - tw - 12);
+      var y;
+      if (bottom + 14 + th <= vh - 8) y = bottom + 14;            // 아래에
+      else if (top - 14 - th >= 8) y = top - 14 - th;            // 위에
+      else y = vh - th - 12;                                     // 칸이 크면 화면 아래쪽에
+      tip.style.left = left + 'px'; tip.style.top = y + 'px';
+    }
+    function show() {
+      var s = TOUR[i], t = document.querySelector(s.el);
+      tip.querySelector('.tour-step').textContent = (i + 1) + ' / ' + TOUR.length;
+      tip.querySelector('.tour-title').textContent = s.title;
+      tip.querySelector('.tour-text').textContent = s.text;
+      tip.querySelector('.tour-next').textContent = i === TOUR.length - 1 ? '완료' : '다음';
+      if (t) {
+        var r = t.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > window.innerHeight - 160) t.scrollIntoView({ block: r.height > window.innerHeight * 0.5 ? 'start' : 'center' });
+      }
+      requestAnimationFrame(function () { place(); requestAnimationFrame(place); });
+      track('tour_step', { step: i + 1 });
+    }
+    function end(how) {
+      var neverOn = never.checked;
+      if (neverOn) { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {} }
+      track('tour_end', { how: how, step: i + 1, never: neverOn ? 'yes' : 'no' });
+      [shade, spot, tip].forEach(function (el) { el.classList.add('out'); });
+      setTimeout(function () { shade.remove(); spot.remove(); tip.remove(); }, 200);
+      window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); document.removeEventListener('keydown', onKey);
+      window.scrollTo(0, 0);
+    }
+    function onKey(e) { if (e.key === 'Escape') end('esc'); }
+    tip.querySelector('.tour-next').addEventListener('click', function () { if (i < TOUR.length - 1) { i++; show(); } else end('done'); });
+    tip.querySelector('.tour-close').addEventListener('click', function () { end('close'); });
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, true); document.addEventListener('keydown', onKey);
+    show();
+    tip.querySelector('.tour-next').focus({ preventScroll: true });
   }
   init().catch(function (e) { showMessages('초기화 오류: ' + (e && e.message || e) + ' — 웹 서버로 열었는지 확인하세요 (파일을 직접 열면 동작하지 않습니다).'); });
 })();

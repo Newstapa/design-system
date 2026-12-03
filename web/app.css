@@ -315,3 +315,19 @@ body:not(.admin) .editor .tab.active { background: transparent; color: var(--tex
 /* 스킬 다운로드는 보조 버튼으로 (가장 눈에 띄는 버튼은 요청문 복사·다운로드) */
 #skillInfo.pill-link.primary { background: var(--soft); color: var(--text); }
 #skillInfo.pill-link.primary:hover { background: #E8E9EC; }
+/* 처음 방문 안내: 대상만 밝게 비추는 스포트라이트 + 말풍선 */
+.tour-shade { position: fixed; inset: 0; z-index: 9000; }
+.tour-spot { position: fixed; z-index: 9001; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(16, 18, 22, 0.62), 0 0 0 3px rgba(255, 255, 255, 0.9); pointer-events: none; transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.tour-tip { position: fixed; z-index: 9002; background: #FFFFFF; border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); transition: left .3s ease, top .3s ease; animation: tourIn .25s ease; }
+.tour-shade.out, .tour-spot.out, .tour-tip.out { opacity: 0; transition: opacity .2s ease; }
+@keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tour-step { font-size: 12px; font-weight: 700; color: var(--accent, #FF733C); letter-spacing: .02em; }
+.tour-title { margin-top: 4px; font-size: 17px; font-weight: 700; color: var(--text); }
+.tour-text { margin: 6px 0 14px; font-size: 14px; line-height: 1.6; color: var(--sub); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tour-never { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); cursor: pointer; }
+.tour-never input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
+.tour-btns { display: inline-flex; gap: 6px; margin-left: auto; }
+.tour-close { font: inherit; font-size: 14px; font-weight: 600; color: var(--sub); background: var(--soft); border: 0; border-radius: 999px; height: 38px; padding: 0 16px; cursor: pointer; }
+.tour-close:hover { background: #E8E9EC; }
+.tour-btns .btn { height: 38px; padding: 0 18px; font-size: 14px; }
