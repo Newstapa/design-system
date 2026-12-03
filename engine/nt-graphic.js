@@ -85,6 +85,8 @@
       fill: o.fill || C.text, 'text-anchor': o.anchor || 'start', 'dominant-baseline': o.baseline || 'middle',
       'letter-spacing': o.ls || null
     }, str);
+    // 미리보기에서 고칠 수 있는 글자: JSON 경로(data-path), 여러 줄로 나뉜 라벨의 원문(data-raw), 숫자 값(data-num)
+    if (o.path != null) { t.setAttribute('data-path', PFX + o.path); if (o.raw != null) t.setAttribute('data-raw', o.raw); if (o.num) t.setAttribute('data-num', '1'); }
     parent.appendChild(t); return t;
   }
   // "highlight": [] · [""] · "" · false 처럼 일부러 비워 두면 '강조 없음' — 자동 강조도 경고도 하지 않는다
@@ -157,9 +159,10 @@
       var xa = x0 + scale(Math.min(0, d.value)), xb = x0 + scale(Math.max(0, d.value));
       svg.appendChild(s('rect', { x: xa, y: cy - barH_ / 2, width: Math.max(1, xb - xa), height: barH_, fill: hl ? C.point : C.base }));
       var L = labelLines[i];
-      L.forEach(function (l, k) { txt(svg, labelW - u(20), cy + (k - (L.length - 1) / 2) * ls * 1.32, l, { anchor: 'end', size: ls, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text }); });
+      var di = spec.data.indexOf(d), lp = di >= 0 ? 'data.' + di + '.label' : null, vp = di >= 0 ? 'data.' + di + '.value' : null;
+      L.forEach(function (l, k) { txt(svg, labelW - u(20), cy + (k - (L.length - 1) / 2) * ls * 1.32, l, { anchor: 'end', size: ls, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text, path: lp, raw: d.label }); });
       var neg = d.value < 0;
-      txt(svg, neg ? xa - u(8) : xb + u(8), cy, fmt(d.value, dec, sfx(spec, i, hl), signed), { anchor: neg ? 'end' : 'start', size: F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
+      txt(svg, neg ? xa - u(8) : xb + u(8), cy, fmt(d.value, dec, sfx(spec, i, hl), signed), { anchor: neg ? 'end' : 'start', size: F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark, path: vp, num: true });
     });
     svg.appendChild(s('line', { x1: zx, x2: zx, y1: -4, y2: svgH, stroke: C.rule, 'stroke-width': u(1.5) }));
     body.appendChild(svg);
@@ -195,9 +198,10 @@
       var hl = isHL(spec, d.label, d), cx = axisW + band * i + band / 2;
       var ya = sy(Math.max(0, d.value)), yb = sy(Math.min(0, d.value));
       svg.appendChild(s('rect', { x: cx - bw / 2, y: ya, width: bw, height: Math.max(1, yb - ya), fill: hl ? C.point : C.base }));
-      if (n <= 12 || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, unitOnAxis ? '' : sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark });
+      var di = spec.data.indexOf(d), lp = di >= 0 ? 'data.' + di + '.label' : null, vp = di >= 0 ? 'data.' + di + '.value' : null;
+      if (n <= 12 || hl) txt(svg, cx, d.value < 0 ? yb + F.dataLabel.size * 0.8 : ya - F.dataLabel.size * 0.8, fmt(d.value, dec, unitOnAxis ? '' : sfx(spec, i, hl), spec.signed), { anchor: 'middle', size: n > 8 ? F.dataLabel.size - 3 : F.dataLabel.size, weight: 700, fill: hl ? C.pointDark : C.baseDark, path: vp, num: true });
       if (i % every === 0 || i === n - 1 && every === 1) labelLines[i].forEach(function (l, k) {
-        txt(svg, cx, topPad + plotH + lsz * 1.4 + k * lsz * 1.3, l, { anchor: 'middle', size: every === 1 ? F.label.size - 1 : F.axis.size, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text });
+        txt(svg, cx, topPad + plotH + lsz * 1.4 + k * lsz * 1.3, l, { anchor: 'middle', size: every === 1 ? F.label.size - 1 : F.axis.size, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text, path: lp, raw: d.label });
       });
     });
     svg.appendChild(s('line', { x1: axisW, x2: W, y1: sy(0), y2: sy(0), stroke: C.rule, 'stroke-width': u(1.5) }));
@@ -400,13 +404,13 @@
       if (i % every !== 0 && i !== n - 1) return;
       if (i !== n - 1 && n - 1 - i < every && i % every === 0 && i !== 0) return;
       svg.appendChild(s('line', { x1: sx(i), x2: sx(i), y1: sy(lo), y2: sy(lo) + u(6), stroke: C.rule }));
-      txt(svg, sx(i), sy(lo) + F.axis.size * 1.55, x, { anchor: 'middle', size: F.axis.size, fill: C.subtext });
+      txt(svg, sx(i), sy(lo) + F.axis.size * 1.55, x, { anchor: 'middle', size: F.axis.size, fill: C.subtext, path: 'x.' + i });
     });
-    (spec.annotations || []).forEach(function (a) {
+    (spec.annotations || []).forEach(function (a, ai) {
       var i = xs.indexOf(a.x); if (i < 0) return;
       svg.appendChild(s('line', { x1: sx(i), x2: sx(i), y1: topPad - F.axis.size * 1.1, y2: sy(lo), stroke: C.subtext, 'stroke-width': u(1.2), 'stroke-dasharray': '4 4' }));
       var anchor = sx(i) > W * 0.7 ? 'end' : 'start';
-      txt(svg, sx(i) + (anchor === 'end' ? -u(8) : u(8)), topPad - F.axis.size * 1.8, a.text, { anchor: anchor, size: F.axis.size, weight: 600, fill: C.text });
+      txt(svg, sx(i) + (anchor === 'end' ? -u(8) : u(8)), topPad - F.axis.size * 1.8, a.text, { anchor: anchor, size: F.axis.size, weight: 600, fill: C.text, path: 'annotations.' + ai + '.text' });
     });
     var order = series.map(function (sr, i) { return i; }).sort(function (a, b) { return (colors[a] === C.point) - (colors[b] === C.point); });
     var ends = [];
@@ -440,7 +444,7 @@
       }
       var li = sr.values.length - 1; while (li > 0 && sr.values[li] == null) li--;
       svg.appendChild(s('circle', { cx: sx(li), cy: sy(sr.values[li]), r: hl ? u(6.5) : u(5), fill: colors[si] }));
-      ends.push({ y: sy(sr.values[li]), x: sx(li), si: si, v: sr.values[li], hl: hl });
+      ends.push({ y: sy(sr.values[li]), x: sx(li), si: si, v: sr.values[li], hl: hl, li: li });
     });
     // 끝 라벨 겹침 방지
     var lh = series.length > 1 ? (F.legend.size + F.dataLabel.size) * 1.15 : F.dataLabel.size * 1.3;
@@ -451,9 +455,9 @@
     if (spec.endLabel !== false) ends.forEach(function (e) {
       var col = textColor(colors[e.si]), x = axisW + plotW + u(10);
       if (series.length > 1) {
-        txt(svg, x, e.y - F.legend.size * 0.6, series[e.si].name, { size: F.legend.size - 1, weight: 700, fill: col });
-        txt(svg, x, e.y + F.dataLabel.size * 0.6, fmt(e.v, dec, suf), { size: F.dataLabel.size - 1, weight: 700, fill: col });
-      } else txt(svg, x, e.y, fmt(e.v, dec, suf), { size: F.dataLabel.size, weight: 700, fill: C.pointDark });
+        txt(svg, x, e.y - F.legend.size * 0.6, series[e.si].name, { size: F.legend.size - 1, weight: 700, fill: col, path: 'series.' + e.si + '.name' });
+        txt(svg, x, e.y + F.dataLabel.size * 0.6, fmt(e.v, dec, suf), { size: F.dataLabel.size - 1, weight: 700, fill: col, path: 'series.' + e.si + '.values.' + e.li, num: true });
+      } else txt(svg, x, e.y, fmt(e.v, dec, suf), { size: F.dataLabel.size, weight: 700, fill: C.pointDark, path: 'series.' + e.si + '.values.' + e.li, num: true });
     });
     body.appendChild(svg);
   }
@@ -489,14 +493,16 @@
     if (hi >= 0) {
       var pct = data[hi].value / total * 100;
       txt(svg, cx, cy - 4, fmt(pct, pdec) + '%', { anchor: 'middle', size: Math.round(F.kpiValue.size * 0.93), weight: 800, fill: C.point, ls: '-0.02em' });
-      txt(svg, cx, cy + F.kpiValue.size * 0.75, data[hi].label, { anchor: 'middle', size: F.label.size, weight: 600, fill: C.text });
+      var hdi = spec.data.indexOf(data[hi]);
+      txt(svg, cx, cy + F.kpiValue.size * 0.75, data[hi].label, { anchor: 'middle', size: F.label.size, weight: 600, fill: C.text, path: hdi >= 0 ? 'data.' + hdi + '.label' : null });
     }
     var lx = cx + R + u(70), ly = cy - (data.length * rowH) / 2 + rowH / 2;
     data.forEach(function (d, i) {
       var y = ly + i * rowH, hl = colors[i] === C.point, pct = d.value / total * 100;
       svg.appendChild(s('rect', { x: lx, y: y - F.label.size * 0.45, width: F.label.size * 0.9, height: F.label.size * 0.9, rx: u(3), fill: colors[i] }));
-      txt(svg, lx + F.label.size * 1.6, y - F.label.size * 0.62, d.label, { size: F.label.size + 1, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text });
-      txt(svg, lx + F.label.size * 1.6, y + F.label.size * 0.78, fmt(d.value, dec, suf) + '  ·  ' + fmt(pct, pdec) + '%', { size: F.dataLabel.size - 1, weight: 700, fill: hl ? C.pointDark : C.baseDark });
+      var di = spec.data.indexOf(d);
+      txt(svg, lx + F.label.size * 1.6, y - F.label.size * 0.62, d.label, { size: F.label.size + 1, weight: hl ? 700 : 500, fill: hl ? C.ink : C.text, path: di >= 0 ? 'data.' + di + '.label' : null });
+      txt(svg, lx + F.label.size * 1.6, y + F.label.size * 0.78, fmt(d.value, dec, suf) + '  ·  ' + fmt(pct, pdec) + '%', { size: F.dataLabel.size - 1, weight: 700, fill: hl ? C.pointDark : C.baseDark, path: di >= 0 ? 'data.' + di + '.value' : null, num: true });
     });
     body.appendChild(svg);
   }
@@ -929,14 +935,16 @@
     if (msgrNoHead) { frame.classList.add('nt-msgr-top'); frame.style.setProperty('--logo-h', (spec.logo !== false ? T.logo.width * 0.385 : 0) + 'px'); }
     var body = h('div', { class: 'nt-body' });
     if (chatNoHead && !msgrNoHead) body.style.marginTop = (spec.logo !== false ? T.logo.width * 0.385 + u(60) : u(10)) + 'px';   // 제목이 없으면 로고 아래부터
-    if (spec.unit) body.appendChild(h('div', { class: 'nt-unit' }, '단위: ' + esc(spec.unit)));
+    if (spec.unit) body.appendChild(h('div', { class: 'nt-unit' }, '단위: <span data-path="unit">' + esc(spec.unit) + '</span>'));
     frame.appendChild(body);
     mount.appendChild(frame);
     RENDER[spec.type](spec, body);
     var foot = h('div', { class: 'nt-footer' }), notes = [].concat(spec.notes || spec.note || []);
     notes.forEach(function (n, i) { foot.appendChild(h('p', null, '* <span data-path="notes.' + i + '">' + br(n) + '</span>')); });
     var src = Array.isArray(spec.source) ? spec.source.filter(Boolean).join(', ') : spec.source;
-    if (src) foot.appendChild(h('p', null, '* 출처 : <span data-path="source">' + br(src) + '</span>'));
+    // 출처 앞 이름표도 고칠 수 있게: source가 "출처 : …", "자료 : …"처럼 이름표(콜론)로 시작하면 그대로, 아니면 "출처 : "를 붙여 보여 준다.
+    // 미리보기에서는 이름표까지 한 덩어리로 고치고, 고친 값은 이름표째 source에 저장된다.
+    if (src) { var srcFull = /^[^:：\n\/0-9]{1,12}[:：](?!\/\/)/.test(src) ? src : '출처 : ' + src; foot.appendChild(h('p', null, '* <span data-path="source">' + br(srcFull) + '</span>')); }
     var msgrBox = frame.querySelector('.nt-chat.msgr');   // 카카오톡·텔레그램: 출처·주석을 바탕 안 아래쪽에
     if (foot.childNodes.length) (msgrBox || frame).appendChild(foot);
     if (msgrBox && foot.childNodes.length) msgrBox.classList.add('has-foot');

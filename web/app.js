@@ -158,19 +158,77 @@
         emptyEl.classList.remove('designer-note');
     }
     // ---------- 미리보기에서 글자 고치기 ----------
-    // 그림(막대·꺾은선·원)이 없는 유형(텍스트 강조·표·숫자 카드, 이들로만 된 stack)에서만 켠다.
-    // 고칠 수 있는 글자에는 엔진이 data-path(JSON 경로)를 달아 둔다. 엔터는 줄바꿈, **강조**는 유지.
-    var EDITABLE_TYPES = ['text', 'table', 'stat', 'image', 'chat'];
+    // 모든 유형에서 켠다. 고칠 수 있는 글자에는 엔진이 data-path(JSON 경로)를 달아 둔다.
+    // - HTML 글자(제목·부제·출처·표·문장 등): 그 자리에서 바로 고친다. 엔터는 줄바꿈, **강조**는 유지.
+    // - 그래프 안 글자(SVG — 항목 이름·값·계열 이름·x축·주석): 누르면 그 위에 입력칸이 뜨고, 엔터로 반영한다.
+    //   값(data-num)은 숫자만 받고, 바뀐 값으로 그래프를 다시 그린다.
     function isEditable(spec) {
-        if (!spec) return false;
-        if (spec.type === 'stack')
-            return (
-                (spec.blocks || []).length > 0 &&
-                spec.blocks.every(function (b) {
-                    return EDITABLE_TYPES.indexOf(b.type) >= 0;
-                })
-            );
-        return EDITABLE_TYPES.indexOf(spec.type) >= 0;
+        return !!spec;
+    }
+    function getPathValue(spec, path) {
+        var o = spec;
+        path.split('.').forEach(function (k) {
+            if (o != null) o = o[/^\d+$/.test(k) ? Number(k) : k];
+        });
+        return o;
+    }
+    function editSvgText(el, spec) {
+        var path = el.getAttribute('data-path'),
+            isNum = el.hasAttribute('data-num');
+        var cur;
+        try {
+            cur = getPathValue(extractJSON(specEl.value), path);
+        } catch (e) {}
+        if (cur == null) cur = el.getAttribute('data-raw') || el.textContent;
+        var r = el.getBoundingClientRect(),
+            fs = Math.max(13, Math.round(r.height * 0.82));
+        var box = document.createElement('textarea');
+        box.className = 'svg-edit';
+        box.value = String(cur);
+        box.rows = String(cur).split('\n').length;
+        box.spellcheck = false;
+        box.style.left = Math.max(4, r.left - 8) + 'px';
+        box.style.top = r.top - 6 + 'px';
+        box.style.fontSize = fs + 'px';
+        box.style.minWidth = Math.max(r.width + 40, 90) + 'px';
+        document.body.appendChild(box);
+        box.focus();
+        box.select();
+        var done = false;
+        function finish(save) {
+            if (done) return;
+            done = true;
+            var v = box.value;
+            box.remove();
+            if (!save || v === String(cur)) return;
+            if (isNum) {
+                v = Number(String(v).replace(/[^0-9.eE+-]/g, ''));   // 쉼표·단위(%, 건 등)는 떼고 숫자만
+                if (!isFinite(v)) {
+                    toast('값에는 숫자만 넣을 수 있습니다.');
+                    return;
+                }
+            }
+            var s2;
+            try {
+                s2 = extractJSON(specEl.value);
+            } catch (e) {
+                return;
+            }
+            setPathValue(s2, path, v);
+            specEl.value = JSON.stringify(s2, null, 2);
+            track('inline_edit', { field: path.replace(/\.\d+/g, '').replace(/^blocks\./, ''), graphic_type: spec.type });
+            render();
+        }
+        box.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                finish(true);
+            }
+            if (e.key === 'Escape') finish(false);
+        });
+        box.addEventListener('blur', function () {
+            finish(true);
+        });
     }
     function plainEditable(el) {
         try {
@@ -239,6 +297,14 @@
         document.querySelector('.article-mock').classList.toggle('can-edit-graphic', on);
         if (!on) return;
         mount.querySelectorAll('[data-path]').forEach(function (el) {
+            if (el.namespaceURI === 'http://www.w3.org/2000/svg') {
+                // 그래프 안 글자: 눌러서 입력칸으로 고친다
+                el.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    editSvgText(el, spec);
+                });
+                return;
+            }
             plainEditable(el);
             el.spellcheck = false;
             el.addEventListener('keydown', function (e) {
