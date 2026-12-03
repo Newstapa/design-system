@@ -87,6 +87,8 @@
     }, str);
     parent.appendChild(t); return t;
   }
+  // "highlight": [] · [""] · "" · false 처럼 일부러 비워 두면 '강조 없음' — 자동 강조도 경고도 하지 않는다
+  function noHighlight(spec) { return spec.highlight === false || (spec.highlight != null && [].concat(spec.highlight).filter(function (v) { return v !== '' && v != null; }).length === 0); }
   function isHL(spec, label, item) {
     if (item && item.highlight) return true;
     var hl = spec.highlight; if (!hl) return false;
@@ -116,7 +118,7 @@
     if (spec.sort === 'desc') data.sort(function (a, b) { return b.value - a.value; });
     if (spec.sort === 'asc') data.sort(function (a, b) { return a.value - b.value; });
     var hlCount = data.filter(function (d) { return isHL(spec, d.label, d); }).length;
-    if (hlCount === 0 && spec.highlight !== false) {
+    if (hlCount === 0 && !noHighlight(spec)) {
       var mx = data.reduce(function (a, b) { return b.value > a.value ? b : a; });
       mx.highlight = true; hlCount = 1;
       warn('강조 항목(highlight)이 없어 최댓값 "' + mx.label + '"을 강조했습니다. 기사 핵심에 맞게 지정하세요.');
@@ -365,7 +367,7 @@
     if (series.length > T.limits.lineMaxSeries) warn('선이 ' + series.length + '개입니다. 5개 이하로 줄이세요.');
     var hasHL = series.some(function (sr) { return sr.highlight || isHL(spec, sr.name); });
     // "highlight": [] · [""] · "" 처럼 일부러 비워 두면 강조 없이 모든 선을 회색으로 (경고도 내지 않음)
-    var noHL = !hasHL && spec.highlight != null && [].concat(spec.highlight).filter(function (v) { return v !== '' && v != null; }).length === 0;
+    var noHL = !hasHL && noHighlight(spec);
     if (!hasHL && !noHL && series.length > 1) warn('강조할 선(highlight)이 없습니다. 기사 핵심 계열 하나를 highlight로 지정하면 읽기 쉬워집니다.');
     var greys = ['#6B6B6B', '#9A9A9A', '#B8B8B8', '#CFCFCF'], gi = 0;
     var colors = series.map(function (sr, i) {
@@ -468,7 +470,7 @@
       data = keep.concat([{ label: '기타', value: rest.reduce(function (a, d) { return a + d.value; }, 0) }]);
     }
     var total = data.reduce(function (a, d) { return a + d.value; }, 0);
-    if (!data.some(function (d) { return isHL(spec, d.label, d); })) { data[0].highlight = true; warn('강조 조각이 없어 가장 큰 "' + data[0].label + '"을 강조했습니다.'); }
+    if (!data.some(function (d) { return isHL(spec, d.label, d); }) && !noHighlight(spec)) { data[0].highlight = true; warn('강조 조각이 없어 가장 큰 "' + data[0].label + '"을 강조했습니다.'); }
     var greys = T.palette.focus.slice(1), gi = 0;
     var colors = data.map(function (d) { return isHL(spec, d.label, d) ? C.point : greys[gi++ % greys.length]; });
     var dec = spec.decimals != null ? spec.decimals : decimalsOf(data.map(function (d) { return d.value; })), suf = spec.valueSuffix || '';
