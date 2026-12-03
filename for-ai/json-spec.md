@@ -86,6 +86,7 @@
  "valueSuffix":"%","showValues":true,"annotations":[{"x":"2020","text":"코로나19"}],"dashedFrom":"2021","source":"…"}
 ```
 - `dashedFrom`: 이 시점부터 점선(전망치). `showValues`: 강조 선의 처음·최고·최저 값 표시.
+- 강조할 선이 없으면 `"highlight": []`로 비워 둡니다. 모든 선이 회색으로 그려지고 경고도 나오지 않습니다(`highlight`를 아예 빼면 여러 색으로 그려집니다).
 
 **pie** (합이 전체 100%인 데이터만, 5조각 이하)
 ```json

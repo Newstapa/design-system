@@ -364,9 +364,12 @@
     var xs = spec.x, series = spec.series;
     if (series.length > T.limits.lineMaxSeries) warn('선이 ' + series.length + '개입니다. 5개 이하로 줄이세요.');
     var hasHL = series.some(function (sr) { return sr.highlight || isHL(spec, sr.name); });
-    if (!hasHL && series.length > 1) warn('강조할 선(highlight)이 없습니다. 기사 핵심 계열 하나를 highlight로 지정하면 읽기 쉬워집니다.');
+    // "highlight": [] · [""] · "" 처럼 일부러 비워 두면 강조 없이 모든 선을 회색으로 (경고도 내지 않음)
+    var noHL = !hasHL && spec.highlight != null && [].concat(spec.highlight).filter(function (v) { return v !== '' && v != null; }).length === 0;
+    if (!hasHL && !noHL && series.length > 1) warn('강조할 선(highlight)이 없습니다. 기사 핵심 계열 하나를 highlight로 지정하면 읽기 쉬워집니다.');
     var greys = ['#6B6B6B', '#9A9A9A', '#B8B8B8', '#CFCFCF'], gi = 0;
     var colors = series.map(function (sr, i) {
+      if (noHL) return greys[gi++ % greys.length];
       if (series.length === 1) return C.point;
       if (hasHL) return (sr.highlight || isHL(spec, sr.name)) ? C.point : greys[gi++ % greys.length];
       return T.palette.categorical[i % T.palette.categorical.length];
