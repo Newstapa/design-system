@@ -44,7 +44,10 @@
         baseTokens = null,
         geo = null,
         timer = null,
-        lastTitle = 'graphic';
+        lastTitle = 'graphic',
+        renderedInput = null,
+        revision = 0,
+        activeSvgEditor = null;
 
     window.NT_LOGO_SRC = BASE + 'assets/logo.png';
     window.NT_TELEGRAM_BG = BASE + 'assets/chat/telegram-bg.jpg'; // 대화(app: telegram) 배경 무늬
@@ -107,6 +110,78 @@
             '</ul>';
     }
 
+
+    // 숫자 문자열과 누락값을 0으로 바꾸지 않는다. 선의 명시적 null은 끊긴 지점이다.
+    function numberIssues(spec, prefix) {
+        prefix = prefix || '';
+        var issues = [];
+        function add(message) { issues.push(prefix + message); }
+        function number(v) { return typeof v === 'number' && Number.isFinite(v); }
+        function rowName(v, i) { return typeof v === 'string' && v.trim() ? '‘' + v + '’' : (i + 1) + '번째 항목'; }
+        if (spec.type === 'stack' && Array.isArray(spec.blocks)) {
+            return spec.blocks.reduce(function (all, block, i) {
+                return block && typeof block === 'object'
+                    ? all.concat(numberIssues(block, prefix + (i + 1) + '번째 그래픽 · '))
+                    : all;
+            }, []);
+        }
+        if ((spec.type === 'bar' && !spec.series && !spec.grouped) || spec.type === 'pie') {
+            if (!Array.isArray(spec.data) || !spec.data.length) add('data에 숫자 항목을 하나 이상 넣어 주세요.');
+            else {
+                var sum = 0;
+                spec.data.forEach(function (row, i) {
+                    var v = row && row.value, name = rowName(row && row.label, i);
+                    if (!number(v)) add(name + '의 값(data[' + i + '].value)은 숫자여야 해요. 예: 1480');
+                    else if (spec.type === 'pie' && v < 0) add(name + '의 값은 원그래프에서 음수일 수 없어요.');
+                    else sum += v;
+                });
+                if (!issues.length && spec.type === 'pie' && (!Number.isFinite(sum) || sum <= 0))
+                    add('원그래프 값의 합계는 0보다 큰 유한한 수여야 해요.');
+            }
+        }
+        if (spec.type === 'line') {
+            if (!Array.isArray(spec.x) || !spec.x.length) add('x에 가로축 항목을 하나 이상 넣어 주세요.');
+            if (!Array.isArray(spec.series) || !spec.series.length) add('series에 계열을 하나 이상 넣어 주세요.');
+            else {
+                var any = false;
+                spec.series.forEach(function (series, i) {
+                    var name = rowName(series && series.name, i);
+                    if (!series || !Array.isArray(series.values)) {
+                        add(name + '에 값 목록(values)이 필요해요.');
+                        return;
+                    }
+                    if (Array.isArray(spec.x) && series.values.length !== spec.x.length)
+                        add(name + '의 값 개수(' + series.values.length + ')가 가로축 항목 수(' + spec.x.length + ')와 달라요.');
+                    series.values.forEach(function (v, j) {
+                        if (number(v)) any = true;
+                        else if (v !== null) add(name + '의 ' + (j + 1) + '번째 값은 숫자 또는 빈 지점(null)이어야 해요.');
+                    });
+                });
+                if (!any && !issues.length) add('꺾은선에 실제 숫자가 하나 이상 필요해요.');
+            }
+            ['yMin', 'yMax'].forEach(function (k) {
+                if (spec[k] != null && !number(spec[k])) add(k + '은 숫자여야 해요.');
+            });
+        }
+        return issues;
+    }
+
+    function sourceMissing(spec) {
+        return spec.type !== 'text' && spec.type !== 'image' &&
+            (typeof spec.source !== 'string' || !spec.source.replace(/^\s*(?:출처|자료|제공)\s*[:：]/, '').trim());
+    }
+
+    function packedSpec(spec) {
+        var result = JSON.parse(JSON.stringify(spec));
+        if (result.type === 'image' && window.NT_IMAGES && window.NT_IMAGES[result.image])
+            result.image = window.NT_IMAGES[result.image];
+        if (result.type === 'chat') (result.people || []).forEach(function (p) {
+            if (p && typeof p.photo === 'string' && window.NT_IMAGES && window.NT_IMAGES[p.photo])
+                p.photo = window.NT_IMAGES[p.photo];
+        });
+        return result;
+    }
+
     function needsMap(spec) {
         return (
             spec.type === 'map' ||
@@ -129,6 +204,7 @@
             : '';
         var fig = scaler.parentElement,
             frame = mount.firstElementChild;
+        if (fig.clientWidth === 0) return; // 모바일 입력 탭에서 숨겨진 미리보기
         if (!frame) {
             fig.style.height = '';
             fig.style.minHeight = '';
@@ -172,7 +248,15 @@
         });
         return o;
     }
+    function parseSvgNumber(value) {
+        // 입력 전체를 검사한 뒤 쉼표와 허용된 표시용 단위만 제거한다.
+        var match = value.trim().match(/^([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?:[ \t]*(?:%|건|명|개|회|원))?$/);
+        if (!match) return null;
+        var n = Number(match[1].replace(/,/g, ''));
+        return Number.isFinite(n) ? n : null;
+    }
     function editSvgText(el, spec) {
+        if (activeSvgEditor) activeSvgEditor(true);
         var path = el.getAttribute('data-path'),
             isNum = el.hasAttribute('data-num');
         var cur;
@@ -187,24 +271,37 @@
         box.value = String(cur);
         box.rows = String(cur).split('\n').length;
         box.spellcheck = false;
-        box.style.left = Math.max(4, r.left - 8) + 'px';
-        box.style.top = r.top - 6 + 'px';
+        box.setAttribute('aria-label', isNum ? '그래프 값 편집' : '그래프 글자 편집');
+        box.style.left = Math.max(4, Math.min(r.left - 8, window.innerWidth - Math.max(r.width + 48, 108))) + 'px';
+        box.style.top = Math.max(4, r.top - 6) + 'px';
         box.style.fontSize = fs + 'px';
         box.style.minWidth = Math.max(r.width + 40, 90) + 'px';
         document.body.appendChild(box);
         box.focus();
         box.select();
         var done = false;
-        function finish(save) {
+        activeSvgEditor = finish;
+        function returnFocus() {
+            var targets = mount.querySelectorAll('svg [data-path]');
+            for (var i = 0; i < targets.length; i++) {
+                if (targets[i].getAttribute('data-path') === path) {
+                    targets[i].focus({ preventScroll: true });
+                    return;
+                }
+            }
+        }
+        function finish(save, refocus) {
             if (done) return;
             done = true;
+            activeSvgEditor = null;
             var v = box.value;
             box.remove();
-            if (!save || v === String(cur)) return;
+            if (!save || v === String(cur)) { if (refocus) returnFocus(); return; }
             if (isNum) {
-                v = Number(String(v).replace(/[^0-9.eE+-]/g, ''));   // 쉼표·단위(%, 건 등)는 떼고 숫자만
-                if (!isFinite(v)) {
-                    toast('값에는 숫자만 넣을 수 있습니다.');
+                v = parseSvgNumber(v);
+                if (v === null) {
+                    toast('숫자를 확인해 주세요. 이전 값을 유지했어요.');
+                    if (refocus) returnFocus();
                     return;
                 }
             }
@@ -217,14 +314,14 @@
             setPathValue(s2, path, v);
             specEl.value = JSON.stringify(s2, null, 2);
             track('inline_edit', { field: path.replace(/\.\d+/g, '').replace(/^blocks\./, ''), graphic_type: spec.type });
-            render();
+            render().then(function () { if (refocus) returnFocus(); });
         }
         box.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
                 e.preventDefault();
-                finish(true);
+                finish(true, true);
             }
-            if (e.key === 'Escape') finish(false);
+            if (e.key === 'Escape') { e.preventDefault(); finish(false, true); }
         });
         box.addEventListener('blur', function () {
             finish(true);
@@ -289,7 +386,9 @@
         } catch (e) {
             return;
         }
-        setPathValue(spec, el.getAttribute('data-path'), readRich(el));
+        var path = el.getAttribute('data-path'), value = readRich(el);
+        if (getPathValue(spec, path) === value) return;
+        setPathValue(spec, path, value);
         specEl.value = JSON.stringify(spec, null, 2);
     }
     function enableEdit(spec) {
@@ -298,7 +397,15 @@
         if (!on) return;
         mount.querySelectorAll('[data-path]').forEach(function (el) {
             if (el.namespaceURI === 'http://www.w3.org/2000/svg') {
-                // 그래프 안 글자: 눌러서 입력칸으로 고친다
+                // 그래프 안 글자는 마우스와 키보드로 같은 입력칸을 연다.
+                el.setAttribute('tabindex', '0');
+                el.setAttribute('role', 'button');
+                el.setAttribute('aria-label', (el.hasAttribute('data-num') ? '값 편집: ' : '글자 편집: ') + el.textContent);
+                el.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    e.preventDefault();
+                    editSvgText(el, spec);
+                });
                 el.addEventListener('click', function (e) {
                     e.stopPropagation();
                     editSvgText(el, spec);
@@ -502,7 +609,10 @@
 
     var pendingPaste = false; // JSON 칸에 붙여넣은 직후 한 번만 결과를 기록
     async function render() {
-        var text = specEl.value.trim();
+        var run = ++revision, raw = specEl.value, text = raw.trim();
+        renderedInput = null;
+        saveBtn.disabled = true;
+        $('previewIssue').hidden = true;
         if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML;
         if (!text) {
             $('imgTools').hidden = true;
@@ -523,7 +633,28 @@
                 track('json_error');
             }
             showMessages(e.message);
-            saveBtn.disabled = true;
+            mount.innerHTML = '';
+            resetEmpty();
+            emptyEl.hidden = false;
+            $('imgTools').hidden = true;
+            announceIssue(e.message);
+            fit();
+            return;
+        }
+        var errors = numberIssues(spec);
+        if (errors.length) {
+            var first = errors[0];
+            showMessages(errors.slice(0, 6).join('\n') + (errors.length > 6 ? '\n외 ' + (errors.length - 6) + '개' : ''));
+            mount.innerHTML = '';
+            resetEmpty();
+            emptyEl.hidden = false;
+            emptyEl.textContent = '숫자를 확인하면 그래픽을 다시 그립니다.';
+            $('imgTools').hidden = true;
+            announceIssue(first);
+            lastTitle = typeof spec.title === 'string' ? spec.title : 'graphic';
+            renderedInput = raw;
+            saveBtn.disabled = false; // 편집용 JSON은 받을 수 있다.
+            fit();
             return;
         }
         try {
@@ -531,11 +662,13 @@
                 geo = await (await fetch(BASE + 'assets/maps/korea-sido.geo.json')).json();
                 window.NT_GEO_KOREA = geo;
             }
+            if (run !== revision || raw !== specEl.value) return;
             scaler.style.transform = 'none'; // 엔진의 넘침 검사가 실제 크기로 이뤄지도록
             mount.innerHTML = '';
             var warns = NT.render(spec, tokens, mount);
             emptyEl.hidden = true;
             saveBtn.disabled = false;
+            renderedInput = raw;
             resetEmpty();
             lastTitle = (spec.title || 'graphic').replace(/\n/g, ' ');
             var newAcc = tokens.accents && tokens.accents[spec.accent] ? spec.accent : tokens.defaultAccent;
@@ -552,9 +685,11 @@
             $('imgTools').hidden = !(spec.type === 'image' && spec.image);
             if (window.NTTuner) NTTuner.refreshSpec(spec);
         } catch (e) {
+            if (run !== revision || raw !== specEl.value) return;
             mount.innerHTML = '';
             emptyEl.hidden = false;
             saveBtn.disabled = true;
+            announceIssue((e && e.message) || String(e));
             $('imgTools').hidden = true;
             if (pendingPaste) {
                 pendingPaste = false;
@@ -573,6 +708,12 @@
             else showMessages('그리기 오류: ' + ((e && e.message) || e));
         }
         fit();
+    }
+
+    function announceIssue(message) {
+        var box = $('previewIssue');
+        box.textContent = message;
+        box.hidden = false;
     }
 
     function fileBase() {
@@ -612,11 +753,12 @@
         d.style.bottom = '';
         var w = d.offsetWidth,
             h = d.scrollHeight;
-        var right = Math.max(EDGE, vw - r.right);
+        var leftAlign = d.getAttribute('data-align') === 'left'; // 왼쪽에 있는 버튼(요청문 복사)은 팝업 왼쪽을 버튼 왼쪽에 맞춘다
+        var right = leftAlign ? Math.max(EDGE, vw - r.left - w) : Math.max(EDGE, vw - r.right);
         if (vw - right - w < EDGE) right = Math.max(EDGE, vw - EDGE - w); // 왼쪽으로 넘치면 화면 안으로
         d.style.right = right + 'px';
         var dx = d.getBoundingClientRect().right - r.right; // 스크롤바 자리 등으로 생긴 차이를 실제로 재서 맞춘다
-        if (Math.abs(dx) > 0.5 && vw - (right + dx) - w >= EDGE - 0.5) {
+        if (!leftAlign && Math.abs(dx) > 0.5 && vw - (right + dx) - w >= EDGE - 0.5) {
             right += dx;
             d.style.right = right + 'px';
         }
@@ -688,24 +830,37 @@
     });
 
     // ---------- 다운로드 (팝업에서 JPG·SVG·JSON 하나씩) ----------
-    function openDownload() {
-        if (document.activeElement && mount.contains(document.activeElement)) document.activeElement.blur(); // 고치던 글자 반영
-        var sz = outSize(),
-            dlg = $('dlDialog');
-        $('dlSize').textContent =
-            '저장 크기 가로 ' +
-            sz.w.toLocaleString() +
-            'px × 세로 ' +
-            sz.h.toLocaleString() +
-            'px · 파일 이름 ' +
-            fileBase();
+    function updateDownloadChecks(spec) {
+        var errors = numberIssues(spec), missing = sourceMissing(spec), dlg = $('dlDialog');
+        var panel = $('dlCheck'), check = $('dlSourceAck'), needsAck = missing && !errors.length;
+        panel.hidden = !errors.length && !missing;
+        $('dlCheckText').textContent = errors.length
+            ? errors[0] + ' 숫자를 고치기 전에는 JPG·SVG를 받을 수 없어요. 편집용 JSON은 받을 수 있어요.'
+            : missing ? '출처가 비어 있어요. 기사에 넣기 전에 출처를 확인해 주세요.' : '';
+        $('dlSourceLabel').hidden = !needsAck;
+        if (!needsAck) check.checked = false;
+        dlg.querySelectorAll('[data-dl="jpg"], [data-dl="svg"]').forEach(function (b) {
+            b.disabled = b.getAttribute('aria-busy') === 'true' || !!errors.length || (needsAck && !check.checked);
+        });
+        return errors;
+    }
+    async function openDownload() {
+        if (activeSvgEditor) activeSvgEditor(true);
+        if (document.activeElement && mount.contains(document.activeElement)) document.activeElement.blur();
+        clearTimeout(timer);
+        if (renderedInput !== specEl.value) await render();
+        if (saveBtn.disabled || renderedInput !== specEl.value) return;
+        var spec = extractJSON(specEl.value), sz = outSize(), dlg = $('dlDialog');
+        $('dlSourceAck').checked = false;
+        var errors = updateDownloadChecks(spec);
+        $('dlSize').textContent = !errors.length && sz
+            ? '저장 크기 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px · 파일 이름 ' + fileBase()
+            : '편집용 파일 이름 ' + fileBase();
         openModal(dlg, saveBtn);
         track('download_open');
     }
     async function saveAs(kind, btn) {
-        await wait(60);
-        var frame = mount.firstElementChild;
-        if (!frame) return;
+        if (btn.disabled) return;
         var spec;
         try {
             spec = extractJSON(specEl.value);
@@ -713,8 +868,19 @@
             toast('JSON 형식 오류를 먼저 고쳐 주세요.');
             return;
         }
+        var errors = updateDownloadChecks(spec), frame = mount.firstElementChild;
+        if (kind === 'json') {
+            var name = fileBase() + '.json';
+            download(new Blob([JSON.stringify(packedSpec(spec), null, 2) + '\n'], { type: 'application/json' }), name);
+            track('graphic_download', { file_format: 'json', graphic_type: spec.type, accent: spec.accent || 'orange',
+                image_height: frame ? frame.offsetHeight : 0, has_title: !!spec.title });
+            toast('저장했습니다: ' + name);
+            return;
+        }
+        if (errors.length || btn.disabled || !frame || renderedInput !== specEl.value) return;
         var label = btn.textContent;
         btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
         btn.textContent = '저장 중…';
         var base = fileBase(),
             name = base + '.' + kind;
@@ -746,16 +912,6 @@
                 download(await (await fetch(url)).blob(), name);
             } else if (kind === 'svg') {
                 download(new Blob([NTExport.toSVG(frame, tokens.canvas.scale)], { type: 'image/svg+xml' }), name);
-            } else {
-                var outSpec = JSON.parse(JSON.stringify(spec));
-                if (outSpec.type === 'image' && window.NT_IMAGES && window.NT_IMAGES[outSpec.image])
-                    outSpec.image = window.NT_IMAGES[outSpec.image]; // 다시 불러올 수 있게 이미지를 JSON 안에 담는다
-                if (outSpec.type === 'chat')
-                    (outSpec.people || []).forEach(function (p) {
-                        if (typeof p.photo === 'string' && window.NT_IMAGES && window.NT_IMAGES[p.photo])
-                            p.photo = window.NT_IMAGES[p.photo];
-                    });
-                download(new Blob([JSON.stringify(outSpec, null, 2) + '\n'], { type: 'application/json' }), name);
             }
             var sz = outSize();
             track('graphic_download', {
@@ -775,8 +931,10 @@
             toast(kind.toUpperCase() + ' 저장 실패: ' + ((e && e.message) || e));
         }
         host.remove();
+        btn.removeAttribute('aria-busy');
         btn.disabled = false;
         btn.textContent = label;
+        updateDownloadChecks(spec);
     }
 
     async function copyText(txt) {
@@ -808,11 +966,30 @@
         } catch (e) {}
     }
 
+    // 요청문 복사: 누르면 바로 복사하고, 요청문 내용과 쓰는 방법을 팝업으로 보여 준다(팝업 아래에서 한 번 더 복사 가능)
     async function copyPrompt() {
+        var copied = false;
         try {
             await copyText(SHORT_PROMPT);
+            copied = true;
             track('copy_prompt');
-            toast('요청문을 복사했습니다. AI 대화창에 붙여넣고 기사를 덧붙이세요.');
+        } catch (e) {}
+        $('promptText').textContent = SHORT_PROMPT.replace(/\n+$/, '') + '\n(여기에 기사나 데이터를 붙여넣기)';
+        $('promptState').textContent = copied ? '요청문을 복사했습니다.' : '자동 복사가 되지 않았습니다. 아래 복사 버튼을 눌러 주세요.';
+        $('promptState').classList.toggle('warn', !copied);
+        openModal($('promptDialog'), $('copyPrompt'));
+    }
+    async function copyPromptAgain(btn) {
+        try {
+            await copyText(SHORT_PROMPT);
+            track('copy_prompt', { from: 'popup' });
+            $('promptState').textContent = '요청문을 복사했습니다.';
+            $('promptState').classList.remove('warn');
+            var label = btn.textContent;
+            btn.textContent = '복사했습니다';
+            setTimeout(function () {
+                btn.textContent = label;
+            }, 1400);
         } catch (e) {
             toast('복사 실패: ' + ((e && e.message) || e));
         }
@@ -843,21 +1020,51 @@
         render();
     }
 
-    async function loadExample(name) {
-        if (!name) return;
-        if (name === 'image') {
-            // 이미지형: JSON 없이 사진만 넣는다
-            imageMode = true;
-            specEl.value = '';
-            render();
-            track('example_load', { example_name: 'image' });
-            return;
+    // 주소에는 공개 예시 이름만 넣는다. 편집한 JSON은 탐색 기록에 저장하지 않는다.
+    function exampleFromAddress() {
+        var name = new URLSearchParams(location.search).get('example');
+        return name === 'image' || EXAMPLES.some(function (e) { return e[0] === name; }) ? name : '';
+    }
+    function pushExampleAddress(name) {
+        if (exampleFromAddress() === name) return;
+        try {
+            var url = new URL(location.href);
+            url.searchParams.set('example', name);
+            history.pushState(null, '', url.href);
+        } catch (e) {} // 주소를 바꿀 수 없는 환경에서도 예시는 열 수 있다
+    }
+    var exampleRequest = 0;
+    async function loadExample(name, fromAddress) {
+        var request = ++exampleRequest, select = $('example');
+        function restoreSelection() { select.value = select.dataset.loaded || ''; }
+        if (fromAddress && name === (select.dataset.loaded || '')) { restoreSelection(); return; }
+        if (!name && !fromAddress) { restoreSelection(); return; }
+        var before = specEl.value;
+        var text = '';
+        if (name && name !== 'image') {
+            try {
+                var response = await fetch(BASE + 'examples/' + name + '.json');
+                if (!response.ok) throw new Error('example');
+                text = await response.text();
+            } catch (e) {
+                if (request === exampleRequest) {
+                    restoreSelection();
+                    toast('예시를 불러오지 못했습니다. 현재 입력은 유지했습니다.');
+                }
+                return;
+            }
         }
-        imageMode = false;
-        var txt = await (await fetch(BASE + 'examples/' + name + '.json')).text();
-        specEl.value = txt;
-        render();
-        track('example_load', { example_name: name });
+        if (request !== exampleRequest) return;
+        if (before !== specEl.value) { restoreSelection(); return; }
+        select.dataset.loaded = name;
+        select.value = name;
+        imageMode = name === 'image';
+        clearTimeout(timer);
+        pendingPaste = false;
+        specEl.value = text;
+        if (!fromAddress) pushExampleAddress(name);
+        await render();
+        if (name) track('example_load', { example_name: name });
     }
 
     // ---------- 디자이너 모드 (로고 2초 길게 누르기) ----------
@@ -1002,7 +1209,49 @@
         });
     }
 
+    var setMobilePanel;
+    function setupMobileWorkspace() {
+        var workspace = document.querySelector('.workspace'), editor = $('editorPane'), preview = $('previewPane');
+        var tabs = Array.prototype.slice.call(workspace.querySelectorAll('[data-mobile-tab]'));
+        var narrow = window.matchMedia('(max-width: 760px)'), panel = 'editor';
+        setMobilePanel = function (next) {
+            var wasHidden = preview.hidden;
+            panel = next;
+            editor.hidden = narrow.matches && panel !== 'editor';
+            preview.hidden = narrow.matches && panel !== 'preview';
+            tabs.forEach(function (b) {
+                var on = b.dataset.mobileTab === panel;
+                b.setAttribute('aria-selected', String(on));
+                b.tabIndex = on ? 0 : -1;
+            });
+            if (wasHidden && !preview.hidden && tokens && specEl.value.trim()) render();
+            requestAnimationFrame(fit);
+        };
+        tabs.forEach(function (b, i) {
+            b.addEventListener('click', function () { setMobilePanel(b.dataset.mobileTab); });
+            b.addEventListener('keydown', function (e) {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) === -1) return;
+                e.preventDefault();
+                var other = tabs[e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + 1) % tabs.length];
+                setMobilePanel(other.dataset.mobileTab);
+                other.focus();
+            });
+        });
+        function applySize() { setMobilePanel(panel); }
+        if (narrow.addEventListener) narrow.addEventListener('change', applySize);
+        else narrow.addListener(applySize);
+        $('articleToggle').addEventListener('click', function () {
+            var button = this, visible = button.getAttribute('aria-expanded') !== 'true';
+            button.setAttribute('aria-expanded', String(visible));
+            button.textContent = visible ? '기사 본문 접기' : '기사 본문 함께 보기';
+            $('stage').classList.toggle('mobile-with-article', visible);
+            fit();
+        });
+        applySize();
+        setMobilePanel.isNarrow = function () { return narrow.matches; };
+    }
     async function init() {
+        setupMobileWorkspace();
         var sel = $('example');
         EXAMPLES.forEach(function (e) {
             var o = document.createElement('option');
@@ -1014,18 +1263,31 @@
         io.value = 'image';
         io.textContent = '이미지 (사진·캡처)';
         sel.appendChild(io);
-        sel.addEventListener('change', function () {
-            loadExample(sel.value);
-        });
         specEl.addEventListener('input', function () {
             clearTimeout(timer);
+            saveBtn.disabled = true;
             timer = setTimeout(render, 300);
         });
         specEl.addEventListener('paste', function () {
             pendingPaste = true;
         });
         saveBtn.addEventListener('click', openDownload);
+        var pd = $('promptDialog');
+        $('promptCopy').addEventListener('click', function () {
+            copyPromptAgain($('promptCopy'));
+        });
+        pd.querySelectorAll('[data-close]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                closeModal(pd);
+            });
+        });
+        pd.addEventListener('click', function (e) {
+            if (e.target === pd) closeModal(pd);
+        });
         var dl = $('dlDialog');
+        $('dlSourceAck').addEventListener('change', function () {
+            try { updateDownloadChecks(extractJSON(specEl.value)); } catch (e) {}
+        });
         dl.querySelectorAll('[data-dl]').forEach(function (b) {
             b.addEventListener('click', function () {
                 saveAs(b.getAttribute('data-dl'), b);
@@ -1163,8 +1425,14 @@
         });
         await document.fonts.load('700 20px "Pretendard Variable"');
         await document.fonts.ready;
+        var initialExample = exampleFromAddress();
+        function loadAddressExample() { return loadExample(exampleFromAddress(), true); }
+        sel.addEventListener('change', function () { loadExample(sel.value); });
+        window.addEventListener('popstate', loadAddressExample);
+        if (initialExample) await loadAddressExample();
+        else if (specEl.value.trim()) await render();
         window.NT_APP_READY = true;
-        startTour();
+        if (!initialExample || /[?&]tour=1/.test(location.search)) startTour();
     }
 
     // ---------- 처음 방문 안내 (요청문 복사 → JSON 넣기 → 다운로드) ----------
@@ -1233,6 +1501,7 @@
         function show() {
             var s = TOUR[i],
                 t = document.querySelector(s.el);
+            if (setMobilePanel && setMobilePanel.isNarrow()) setMobilePanel(i === 2 ? 'preview' : 'editor');
             tip.querySelector('.tour-step').textContent = i + 1 + ' / ' + TOUR.length;
             tip.querySelector('.tour-title').textContent = s.title;
             tip.querySelector('.tour-text').textContent = s.text;
@@ -1256,6 +1525,7 @@
                 } catch (e) {}
             }
             track('tour_end', { how: how, step: i + 1, never: neverOn ? 'yes' : 'no' });
+            if (!specEl.value.trim() && setMobilePanel && setMobilePanel.isNarrow()) setMobilePanel('editor');
             [shade, spot, tip].forEach(function (el) {
                 el.classList.add('out');
             });
