@@ -557,7 +557,7 @@
   // 주소 뒤에 ?tour=1을 붙이면 체크와 상관없이 다시 볼 수 있다.
   var TOUR_KEY = 'nt-tour-off';
   var TOUR = [
-    { el: '#copyPrompt', title: '요청문 복사', text: '이 버튼으로 요청문을 복사해 ChatGPT·Claude·Gemini 대화창에 붙여넣고, 기사나 데이터를 함께 보내세요.' },
+    { el: '#copyPrompt', title: '요청문 복사', text: '요청문 복사를 하고 사용하는 AI 대화창에 붙여 넣고 안내에 따르세요.' },
     { el: '#spec', title: 'JSON 넣기', text: 'AI가 답한 JSON을 이 칸에 붙여넣으면 미리보기에 그래픽이 바로 그려집니다.' },
     { el: '#save', title: '다운로드', text: '숫자와 출처를 확인한 뒤 이 버튼으로 이미지(JPG)를 받으세요.' }
   ];
