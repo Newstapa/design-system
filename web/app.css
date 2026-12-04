@@ -697,6 +697,9 @@ html.modal-open {
     gap: 10px;
     flex-wrap: wrap;
 }
+.select[hidden] {
+    display: none;
+}
 .select {
     display: inline-flex;
     align-items: center;

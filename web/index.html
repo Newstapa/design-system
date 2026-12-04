@@ -38,8 +38,8 @@
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:image" content="https://newstapa.github.io/design-system/web/og-image.png" />
-        <link rel="stylesheet" href="../engine/nt-graphic.css?v=0.23.0" />
-        <link rel="stylesheet" href="app.css?v=0.25.3" />
+        <link rel="stylesheet" href="../engine/nt-graphic.css?v=0.26.0" />
+        <link rel="stylesheet" href="app.css?v=0.26.0" />
         <link rel="stylesheet" href="guide-modal.css?v=0.25.2" />
     </head>
     <body>
@@ -189,6 +189,13 @@
                         <label class="select"
                             ><span>강조색</span>
                             <select id="accent"></select>
+                        </label>
+                        <label class="select" id="avatarCtl" hidden
+                            ><span>프로필</span>
+                            <select id="avatars">
+                                <option value="on">보이기</option>
+                                <option value="off">숨기기</option>
+                            </select>
                         </label>
                         <label class="select"
                             ><span>예시</span>
@@ -476,10 +483,10 @@
         <div id="toast" class="toast" role="status"></div>
 
         <script src="vendor/html-to-image.js"></script>
-        <script src="../engine/nt-graphic.js?v=0.25.3"></script>
+        <script src="../engine/nt-graphic.js?v=0.26.0"></script>
         <script src="../engine/nt-export-svg.js?v=0.23.0"></script>
         <script src="tuner.js?v=0.23.0"></script>
-        <script src="app.js?v=0.25.10"></script>
+        <script src="app.js?v=0.26.0"></script>
         <script src="guide-modal.js?v=0.25.2"></script>
     </body>
 </html>

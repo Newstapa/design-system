@@ -617,6 +617,7 @@
         if (EMPTY_HTML == null) EMPTY_HTML = emptyEl.innerHTML;
         if (!text) {
             $('imgTools').hidden = true;
+            $('avatarCtl').hidden = true;
             resetEmpty();
             mount.innerHTML = '';
             emptyEl.hidden = false;
@@ -684,6 +685,8 @@
             }
             enableEdit(spec);
             $('imgTools').hidden = !(spec.type === 'image' && spec.image);
+            $('avatarCtl').hidden = spec.type !== 'chat';
+            $('avatars').value = spec.avatars === false ? 'off' : 'on';
             if (window.NTTuner) NTTuner.refreshSpec(spec);
         } catch (e) {
             if (run !== revision || raw !== specEl.value) return;
@@ -1479,6 +1482,20 @@
             accentEl.appendChild(o);
         });
         accentEl.value = tokens.defaultAccent;
+        // 대화 유형: 프로필(사진·빈 프로필) 보이기/숨기기 → JSON의 avatars 값
+        $('avatars').addEventListener('change', function () {
+            var spec;
+            try {
+                spec = extractJSON(specEl.value);
+            } catch (e) {
+                return;
+            }
+            if ($('avatars').value === 'off') spec.avatars = false;
+            else delete spec.avatars;
+            specEl.value = JSON.stringify(spec, null, 2);
+            render();
+            track('chat_avatars', { value: $('avatars').value });
+        });
         accentEl.addEventListener('change', function () {
             changeAccent();
             NTTuner.rebuild();

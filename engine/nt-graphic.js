@@ -699,6 +699,7 @@
 
   // ---------- 대화 (인터뷰·통화·회의 녹취) ----------
   // style: bubble(말풍선 — 왼쪽 주황=취재 대상, 오른쪽 회색=기자·상대) | transcript(대본 — 흰 상자 안에 화자별 블록)
+  // avatars: false면 프로필(사진·빈 프로필)을 모두 뺀다. icon: "phone"(전화 통화)이면 말풍선 양쪽에 프로필
   // people: [{id, name, side, photo, highlight}], messages: [{from, text, time, highlight} | {divider} | {omit:true}]
   // 문장 안 **강조**는 형광펜, [[가릴 내용]]은 검은 막대(가린 글자는 그래픽·SVG에 남기지 않는다)
   var PHONE = 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z';
@@ -779,7 +780,8 @@
     };
     var M = st === 'bubble' ? THEMES[spec.app] || null : null, kakao = !!M;
     if (spec.app && !THEMES[spec.app]) warn('app은 "kakao" 또는 "telegram"입니다. 기본 말풍선으로 그렸습니다.');
-    var box = h('div', { class: 'nt-chat ' + st + (M ? ' msgr ' + spec.app : '') });
+    var noAv = spec.avatars === false, phone = spec.icon === 'phone';
+    var box = h('div', { class: 'nt-chat ' + st + (M ? ' msgr ' + spec.app : '') + (noAv ? ' no-av' : '') });
     if (M) {
       box.style.background = M.bg;
       if (M.bgImage) box.appendChild(h('img', { class: 'nt-chat-bg', src: M.bgImage, alt: '' }));   // 배경 무늬(SVG 저장에도 그대로 들어가도록 img로)
@@ -795,7 +797,8 @@
       G.groups.forEach(function (g, gi) {
         if (g.kind !== 'group') { box.appendChild(line(g.kind, g.m, g.j)); return; }
         var p = people[g.pi], side = p.side === 'right' ? 'right' : 'left', left = side === 'left';
-        var showAv = M ? p.photo !== false && (left || M.meProfile) : typeof p.photo === 'string' || (left && p.photo !== false);
+        // 프로필: 메신저는 양쪽, 전화 통화(icon: phone)도 양쪽, 그 밖의 말풍선은 왼쪽(취재 대상)만. avatars: false면 모두 뺀다
+        var showAv = noAv ? false : M ? p.photo !== false && (left || M.meProfile) : typeof p.photo === 'string' || ((left || phone) && p.photo !== false);
         var grp = h('div', { class: 'nt-cg ' + side + (showAv ? ' has-av' : '') });
         var next = G.groups[gi + 1];
         if (next && next.kind === 'group' && showAv && (people[next.pi].side === 'right' ? 'right' : 'left') === side) grp.classList.add('clear');
@@ -825,8 +828,9 @@
       G.groups.forEach(function (g) {
         if (g.kind !== 'group') { card.appendChild(line(g.kind, g.m, g.j)); return; }
         var p = people[g.pi], hl = !!p.highlight;
-        var row = h('div', { class: 'nt-tr' + (p.photo === false ? ' no-av' : '') });
-        if (p.photo !== false) row.appendChild(avatarEl(p, g.pi, hl));
+        var trAv = !noAv && p.photo !== false;
+        var row = h('div', { class: 'nt-tr' + (trAv ? '' : ' no-av') });
+        if (trAv) row.appendChild(avatarEl(p, g.pi, hl));
         var c = h('div', { class: 'nt-tr-c' });
         var nm = chatName(p, g.pi, spec.icon, hl ? C.point : C.baseDark);
         var t0 = g.items[0].m.time;
@@ -954,7 +958,8 @@
     // 넘침 검사
     var fr = frame.getBoundingClientRect();
     // 화면에 안 보이는 상태(모바일 입력 탭 등)에서는 잴 수 없으니 넘침 검사를 건너뛴다
-    if (fr.width > 0) frame.querySelectorAll('svg, table, .nt-stats, .nt-tl').forEach(function (e) { if (e.getBoundingClientRect().right > fr.right - pad.side + 2) warn('본문 요소가 오른쪽 여백을 넘었습니다. 라벨을 줄이세요.'); });
+    // 메신저 바탕(카카오톡·텔레그램)은 일부러 그래픽 전체 폭이므로 그 안의 말풍선 꼬리·아이콘은 검사하지 않는다
+    if (fr.width > 0) frame.querySelectorAll('svg, table, .nt-stats, .nt-tl').forEach(function (e) { if (e.closest && e.closest('.nt-chat.msgr')) return; if (e.getBoundingClientRect().right > fr.right - pad.side + 2) warn('본문 요소가 오른쪽 여백을 넘었습니다. 라벨을 줄이세요.'); });
     return warnings;
   }
   window.NT = { render: render };
