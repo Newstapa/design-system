@@ -1429,10 +1429,58 @@
         function loadAddressExample() { return loadExample(exampleFromAddress(), true); }
         sel.addEventListener('change', function () { loadExample(sel.value); });
         window.addEventListener('popstate', loadAddressExample);
-        if (initialExample) await loadAddressExample();
-        else if (specEl.value.trim()) await render();
+        window.addEventListener('hashchange', function () { loadHashJSON(); });
+        var fromLink = await loadHashJSON();
+        if (!fromLink) {
+            if (initialExample) await loadAddressExample();
+            else if (specEl.value.trim()) await render();
+        }
         window.NT_APP_READY = true;
-        if (!initialExample || /[?&]tour=1/.test(location.search)) startTour();
+        if ((!initialExample && !fromLink) || /[?&]tour=1/.test(location.search)) startTour();
+    }
+
+    // ---------- AI가 준 '그래픽 열기' 링크 (#json=…) ----------
+    // AI가 JSON을 주소 뒤 #json= 에 담아 링크로 주면, 열자마자 JSON 칸에 넣고 그린다.
+    // # 뒤는 서버로 보내지지 않는다. 읽은 뒤에는 주소에서 지워(편집 중인 JSON은 주소·탐색 기록에 남기지 않는다는 원칙) 새로고침·공유에 남지 않게 한다.
+    // AI가 인코딩을 조금 틀려도 최대한 읽는다: 정상 %XX 묶음만 풀기, 공백 대신 + 를 쓴 경우, 인코딩 없이 붙인 경우.
+    function decodeHashJSON(raw) {
+        var tries = [];
+        // 띄어쓰기를 + 로 바꾼 링크(%20이 하나도 없는 경우)는 + 를 먼저 띄어쓰기로 읽는다
+        if (raw.indexOf('+') >= 0 && !/%20/i.test(raw)) tries.push(raw.replace(/\+/g, '%20'));
+        tries.push(raw);
+        var out = [];
+        tries.forEach(function (t) {
+            try { out.push(decodeURIComponent(t)); } catch (e) {}
+            // 일부가 깨진 경우: 올바른 UTF-8 묶음(%XX…)만 한 글자씩 풀고 깨진 부분은 그대로 둔다
+            out.push(t.replace(/%[0-7][0-9A-F]|%[CD][0-9A-F]%[89AB][0-9A-F]|%E[0-9A-F](?:%[89AB][0-9A-F]){2}|%F[0-7](?:%[89AB][0-9A-F]){3}/gi, function (m) {
+                try { return decodeURIComponent(m); } catch (e) { return m; }
+            }));
+        });
+        tries = out;
+        for (var i = 0; i < tries.length; i++) {
+            try { return extractJSON(tries[i]); } catch (e) {}
+        }
+        return null;
+    }
+    async function loadHashJSON() {
+        var m = location.hash.match(/^#(?:json|j)=([\s\S]+)$/);
+        if (!m) return false;
+        var spec = decodeHashJSON(m[1]);
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        if (!spec) {
+            track('json_link', { ok: 'no' });
+            toast('링크에 담긴 JSON을 읽지 못했습니다. AI 답변의 JSON을 복사해 붙여넣어 주세요.');
+            return false;
+        }
+        pendingPaste = false;
+        specEl.value = JSON.stringify(spec, null, 2);
+        var sel = $('example');
+        sel.value = '';
+        sel.dataset.loaded = '';
+        await render();
+        track('json_link', { ok: 'yes', graphic_type: spec.type || 'unknown' });
+        toast('AI가 준 링크로 그래픽을 열었습니다. 숫자와 출처를 확인한 뒤 다운로드하세요.');
+        return true;
     }
 
     // ---------- 처음 방문 안내 (요청문 복사 → JSON 넣기 → 다운로드) ----------

@@ -15,7 +15,18 @@
 2. 아래 표에서 `type`을 고릅니다.
 3. 핵심 메시지에 해당하는 항목 1~2개만 `highlight`로 지정합니다. 나머지는 렌더러가 회색으로 그립니다.
 4. 기사에 있는 숫자만 씁니다. **숫자를 지어내거나 추정하지 않습니다.** 숫자나 출처가 부족하면 JSON 대신 기자에게 무엇이 필요한지 묻습니다.
-5. 답변은 ```json 코드 블록 하나로만 냅니다. 그 뒤에 "무엇을 강조했는지" 한 줄만 덧붙입니다.
+5. 답변은 ```json 코드 블록 하나로 냅니다. 그 뒤에 "무엇을 강조했는지" 한 줄과 **그래픽 열기 링크**를 덧붙입니다(아래 '그래픽 열기 링크').
+
+## 그래픽 열기 링크
+
+JSON을 링크에 담아 주면 기자가 링크를 누르는 것만으로 Tapa Chart에 그래픽이 그려집니다.
+
+- 링크 = `https://newstapa.github.io/design-system/web/#json=` + **JSON 전체를 한 줄로 줄인 뒤 URL 인코딩한 값**
+- 코드를 실행할 수 있으면 반드시 코드로 만듭니다. Python: `"https://newstapa.github.io/design-system/web/#json=" + urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe="")` · JavaScript: `"…/web/#json=" + encodeURIComponent(JSON.stringify(spec))`
+- 코드를 실행할 수 없으면 직접 인코딩합니다: 띄어쓰기는 `%20`, 큰따옴표는 `%22`, 줄바꿈은 없앱니다. 한글은 그대로 두어도 됩니다.
+- 답변 맨 끝에 `[Tapa Chart에서 그래픽 열기](링크)` 형태로 한 줄 넣고, 바로 아래에 "링크가 열리지 않으면 위 JSON을 복사해 Tapa Chart에 붙여넣으세요."를 덧붙입니다.
+- JSON 코드 블록은 링크가 있어도 항상 함께 줍니다.
+- 이미지 유형(`image`)과 사진이 들어간 대화(`people[].photo`)는 링크를 만들지 않습니다(사진은 Tapa Chart에서 넣습니다).
 
 ## type 고르기
 
