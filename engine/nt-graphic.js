@@ -953,7 +953,8 @@
     var lgEl = frame.querySelector('.nt-logo'); if (lgEl) frame.appendChild(lgEl);   // 로고를 맨 뒤로: SVG 저장 시 이미지 위에 그려지게
     // 넘침 검사
     var fr = frame.getBoundingClientRect();
-    frame.querySelectorAll('svg, table, .nt-stats, .nt-tl').forEach(function (e) { if (e.getBoundingClientRect().right > fr.right - pad.side + 2) warn('본문 요소가 오른쪽 여백을 넘었습니다. 라벨을 줄이세요.'); });
+    // 화면에 안 보이는 상태(모바일 입력 탭 등)에서는 잴 수 없으니 넘침 검사를 건너뛴다
+    if (fr.width > 0) frame.querySelectorAll('svg, table, .nt-stats, .nt-tl').forEach(function (e) { if (e.getBoundingClientRect().right > fr.right - pad.side + 2) warn('본문 요소가 오른쪽 여백을 넘었습니다. 라벨을 줄이세요.'); });
     return warnings;
   }
   window.NT = { render: render };

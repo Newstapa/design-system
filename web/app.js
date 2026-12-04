@@ -21,10 +21,15 @@
         ['chat-transcript', '대화 - 회의 녹취'],
     ];
     var SPEC_URL = 'https://raw.githubusercontent.com/Newstapa/design-system/main/for-ai/json-spec.md';
+    var OPEN_URL = 'https://newstapa.github.io/design-system/web/#json=';
     var SHORT_PROMPT =
         '아래 주소의 뉴스타파 그래픽 지침을 읽고, 그 형식에 맞는 JSON을 만들어 주세요.\n' +
         SPEC_URL +
-        '\n\n[기사 또는 데이터]\n';
+        '\n\n' +
+        'JSON을 준 다음, 코드를 실행할 수 있으면 코드로 그래픽 열기 링크를 만들어 맨 끝에 [Tapa Chart에서 그래픽 열기](링크) 형태로 붙여 주세요.\n' +
+        '링크 = ' + OPEN_URL + ' 뒤에 JSON을 한 줄로 줄여 URL 인코딩한 값 (Python: urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe=""))\n' +
+        '코드를 실행할 수 없으면 링크는 만들지 말고 JSON만 주세요.\n' +
+        '\n[기사 또는 데이터]\n';
     var PROMPT_TAIL =
         '\n\n---\n위 지침에 따라 아래 기사(또는 데이터)로 그래픽 JSON을 만들어 주세요.\n\n[기사 또는 데이터]\n';
 
@@ -1284,6 +1289,27 @@
         specEl.addEventListener('paste', function () {
             pendingPaste = true;
         });
+        // JSON 칸을 누르지 않아도 페이지 어디서든 ⌘V(Ctrl+V)로 붙여넣으면 JSON 칸에 넣고 그린다.
+        // 다른 입력칸·고치는 중인 글자에 붙여넣을 때는 건드리지 않는다.
+        document.addEventListener('paste', function (e) {
+            var t = e.target;
+            if (t === specEl || (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"]'))) return;
+            var text = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+            if (!text.trim()) return;
+            e.preventDefault();
+            usePastedJSON(text, 'anywhere');
+        });
+        $('pasteJSON').addEventListener('click', async function () {
+            var text = '';
+            try {
+                text = await navigator.clipboard.readText();
+            } catch (err) {
+                toast('브라우저가 클립보드 읽기를 막았습니다. JSON 칸을 누르고 ⌘V(Ctrl+V)로 붙여넣어 주세요.');
+                specEl.focus();
+                return;
+            }
+            usePastedJSON(text, 'button');
+        });
         saveBtn.addEventListener('click', openDownload);
         var pd = $('promptDialog');
         $('promptNever').addEventListener('change', function () {
@@ -1457,6 +1483,26 @@
         }
         window.NT_APP_READY = true;
         if ((!initialExample && !fromLink) || /[?&]tour=1/.test(location.search)) startTour();
+    }
+
+    // 복사해 둔 AI 답변(JSON 앞뒤에 설명 글이 있어도 됨)을 JSON 칸에 넣고 그린다
+    async function usePastedJSON(text, via) {
+        var spec;
+        try {
+            spec = extractJSON(text);
+        } catch (e) {
+            track('json_paste_anywhere', { via: via, ok: 'no' });
+            toast('복사한 내용에서 JSON을 찾지 못했습니다. AI 답변의 JSON 부분을 복사했는지 확인해 주세요.');
+            return;
+        }
+        specEl.value = JSON.stringify(spec, null, 2);
+        var sel = $('example');
+        sel.value = '';
+        sel.dataset.loaded = '';
+        pendingPaste = true;
+        await render();
+        track('json_paste_anywhere', { via: via, ok: 'yes', graphic_type: spec.type || 'unknown' });
+        toast('붙여넣은 JSON으로 그래픽을 그렸습니다. 숫자와 출처를 확인한 뒤 다운로드하세요.');
     }
 
     // ---------- AI가 준 '그래픽 열기' 링크 (#json=…) ----------

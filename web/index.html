@@ -39,7 +39,7 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:image" content="https://newstapa.github.io/design-system/web/og-image.png" />
         <link rel="stylesheet" href="../engine/nt-graphic.css?v=0.23.0" />
-        <link rel="stylesheet" href="app.css?v=0.25.2" />
+        <link rel="stylesheet" href="app.css?v=0.25.3" />
         <link rel="stylesheet" href="guide-modal.css?v=0.25.2" />
     </head>
     <body>
@@ -180,6 +180,10 @@
                                 디자인 조정
                             </button>
                         </div>
+                        <button id="pasteJSON" class="paste-btn" type="button" title="복사해 둔 AI 답변을 붙여넣습니다. 페이지 어디서든 ⌘V(Ctrl+V)를 눌러도 됩니다.">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.5" /><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8" /></svg>
+                            붙여넣기
+                        </button>
                     </div>
                     <div class="controls">
                         <label class="select"
@@ -472,10 +476,10 @@
         <div id="toast" class="toast" role="status"></div>
 
         <script src="vendor/html-to-image.js"></script>
-        <script src="../engine/nt-graphic.js?v=0.24.0"></script>
+        <script src="../engine/nt-graphic.js?v=0.25.3"></script>
         <script src="../engine/nt-export-svg.js?v=0.23.0"></script>
         <script src="tuner.js?v=0.23.0"></script>
-        <script src="app.js?v=0.25.2"></script>
+        <script src="app.js?v=0.25.3"></script>
         <script src="guide-modal.js?v=0.25.2"></script>
     </body>
 </html>
