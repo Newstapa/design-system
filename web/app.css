@@ -1643,3 +1643,6 @@ body:not(.admin) .editor .tab.active {
     white-space: pre-wrap;
     word-break: break-all;
 }
+/* 요청문 팝업: 다시 보지 않기 */
+.prompt-never { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; color: var(--sub); cursor: pointer; }
+.prompt-never input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }

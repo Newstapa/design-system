@@ -967,6 +967,14 @@
     }
 
     // 요청문 복사: 누르면 바로 복사하고, 요청문 내용과 쓰는 방법을 팝업으로 보여 준다(팝업 아래에서 한 번 더 복사 가능)
+    // '다시 보지 않기'를 체크하면 다음부터는 팝업 없이 복사만 하고 짧은 알림만 띄운다(이 브라우저에만 저장, ?tour=1로 다시 켜짐).
+    var PROMPT_POPUP_KEY = 'nt-prompt-popup-off';
+    function promptPopupOff() {
+        try {
+            if (/[?&]tour=1/.test(location.search)) localStorage.removeItem(PROMPT_POPUP_KEY);
+            return localStorage.getItem(PROMPT_POPUP_KEY) === '1';
+        } catch (e) { return false; }
+    }
     async function copyPrompt() {
         var copied = false;
         try {
@@ -974,6 +982,11 @@
             copied = true;
             track('copy_prompt');
         } catch (e) {}
+        if (copied && promptPopupOff()) {
+            toast('요청문을 복사했습니다. AI 새 대화창에 붙여넣고 기사나 데이터를 이어 붙이세요.');
+            return;
+        }
+        $('promptNever').checked = promptPopupOff();
         $('promptText').textContent = SHORT_PROMPT.replace(/\n+$/, '') + '\n(여기에 기사나 데이터를 붙여넣기)';
         $('promptState').textContent = copied ? '요청문을 복사했습니다.' : '자동 복사가 되지 않았습니다. 아래 복사 버튼을 눌러 주세요.';
         $('promptState').classList.toggle('warn', !copied);
@@ -1273,6 +1286,13 @@
         });
         saveBtn.addEventListener('click', openDownload);
         var pd = $('promptDialog');
+        $('promptNever').addEventListener('change', function () {
+            try {
+                if (this.checked) localStorage.setItem(PROMPT_POPUP_KEY, '1');
+                else localStorage.removeItem(PROMPT_POPUP_KEY);
+            } catch (e) {}
+            track('prompt_popup_never', { on: this.checked ? 'yes' : 'no' });
+        });
         $('promptCopy').addEventListener('click', function () {
             copyPromptAgain($('promptCopy'));
         });
