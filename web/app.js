@@ -1226,7 +1226,7 @@
     function setupMobileWorkspace() {
         var workspace = document.querySelector('.workspace'), editor = $('editorPane'), preview = $('previewPane');
         var tabs = Array.prototype.slice.call(workspace.querySelectorAll('[data-mobile-tab]'));
-        var narrow = window.matchMedia('(max-width: 760px)'), panel = 'editor';
+        var narrow = window.matchMedia('(max-width: 900px)'), panel = 'editor';
         setMobilePanel = function (next) {
             var wasHidden = preview.hidden;
             panel = next;

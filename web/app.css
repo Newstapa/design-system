@@ -1232,11 +1232,14 @@ html.modal-open {
     .stepbar-flow li + li::before {
         display: none;
     }
+}
+/* 모바일 보기: 900px 이하에서 입력·미리보기를 한 줄로 쌓고 모바일 화면으로 바꾼다 */
+@media (max-width: 900px) {
     .workspace {
         grid-template-columns: 1fr;
     }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     body {
         font-size: 14px;
     }
@@ -1580,7 +1583,7 @@ body:not(.admin) .editor .tab.active {
     outline-offset: 2px;
     text-decoration: underline;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     .workspace .mobile-workspace-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;

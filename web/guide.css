@@ -65,7 +65,7 @@ html { scroll-behavior:smooth; }
 .image-dialog img { display:block; max-width:100%; height:auto; margin:auto; }
 .skip-link { position:fixed; top:0; left:var(--guide-mediumGap); transform:translateY(-150%); background:var(--card); color:var(--text); padding:var(--guide-smallGap); z-index:2; }
 .skip-link:focus { transform:none; }
-@media(max-width:760px) {
+@media(max-width:900px) {
  .guide-topbar { width:calc(100% - var(--guide-mediumGap)); margin-top:var(--guide-smallGap); padding:var(--guide-smallGap); }
  .guide-topbar .brand-logo { height:var(--guide-mediumGap); }
  .guide-topbar .brand { gap:var(--guide-space); }
@@ -84,7 +84,7 @@ html { scroll-behavior:smooth; }
 .guide-topbar { flex-direction:row; }
 .image-scroll { overflow:auto; }
 .zoom-hint { display:none; color:var(--sub); font-size:var(--guide-label); margin:0 0 var(--guide-smallGap); }
-@media(max-width:760px) {
+@media(max-width:900px) {
  .guide-topbar { align-items:center; }
  .image-dialog img { max-width:none; width:var(--guide-readingWidth); }
  .zoom-hint { display:block; }

@@ -7,4 +7,4 @@ html.guide-modal-open { overflow:hidden; }
 .guide-modal-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); }
 .guide-modal-head h2 { margin:0; font-size:18px; font-weight:700; }
 .guide-modal iframe { display:block; width:100%; height:100%; border:0; min-height:0; background:var(--page); }
-@media(max-width:760px) { .guide-modal { width:calc(100% - 16px); height:var(--guide-modal-mobile-height); max-height:var(--guide-modal-mobile-height); } .guide-modal-head { padding:8px 16px; } }
+@media(max-width:900px) { .guide-modal { width:calc(100% - 16px); height:var(--guide-modal-mobile-height); max-height:var(--guide-modal-mobile-height); } .guide-modal-head { padding:8px 16px; } }
