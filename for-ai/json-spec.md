@@ -23,7 +23,7 @@ JSON을 링크에 담아 주면 기자가 링크를 누르는 것만으로 Tapa 
 
 - 링크 = `https://newstapa.github.io/design-system/web/#json=` + **JSON 전체를 한 줄로 줄인 뒤 URL 인코딩한 값**
 - 코드를 실행할 수 있으면 반드시 코드로 만듭니다. Python: `"https://newstapa.github.io/design-system/web/#json=" + urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe="")` · JavaScript: `"…/web/#json=" + encodeURIComponent(JSON.stringify(spec))`
-- **코드를 실행할 수 없으면 링크를 만들지 않습니다.** 손으로 인코딩한 링크는 깨지기 쉽습니다. 이때는 JSON만 주고 "JSON을 복사해 Tapa Chart에 붙여넣으세요(페이지 어디서든 ⌘V)."라고 안내합니다.
+- 코드를 실행할 수 없으면 직접 만듭니다: 띄어쓰기는 `%20`, 큰따옴표는 `%22`로만 바꾸고, 줄바꿈은 없애고, 한글·숫자·기호는 그대로 둡니다. 링크는 항상 붙입니다.
 - 답변 맨 끝에 `[Tapa Chart에서 그래픽 열기](링크)` 형태로 한 줄 넣고, 바로 아래에 "링크가 열리지 않으면 위 JSON을 복사해 Tapa Chart에 붙여넣으세요(페이지 어디서든 ⌘V)."를 덧붙입니다.
 - JSON 코드 블록은 링크가 있어도 항상 함께 줍니다.
 - 이미지 유형(`image`)과 사진이 들어간 대화(`people[].photo`)는 링크를 만들지 않습니다(사진은 Tapa Chart에서 넣습니다).

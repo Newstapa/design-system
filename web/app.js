@@ -26,9 +26,10 @@
         '아래 주소의 뉴스타파 그래픽 지침을 읽고, 그 형식에 맞는 JSON을 만들어 주세요.\n' +
         SPEC_URL +
         '\n\n' +
-        'JSON을 준 다음, 코드를 실행할 수 있으면 코드로 그래픽 열기 링크를 만들어 맨 끝에 [Tapa Chart에서 그래픽 열기](링크) 형태로 붙여 주세요.\n' +
-        '링크 = ' + OPEN_URL + ' 뒤에 JSON을 한 줄로 줄여 URL 인코딩한 값 (Python: urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe=""))\n' +
-        '코드를 실행할 수 없으면 링크는 만들지 말고 JSON만 주세요.\n' +
+        'JSON을 준 다음, 답변 맨 끝에 [Tapa Chart에서 그래픽 열기](링크) 한 줄을 꼭 붙여 주세요.\n' +
+        '링크 = ' + OPEN_URL + ' 뒤에 JSON을 한 줄로 줄여 URL 인코딩한 값\n' +
+        '- 코드를 실행할 수 있으면 코드로 만듭니다 (Python: urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe=""))\n' +
+        '- 코드를 실행할 수 없으면 띄어쓰기는 %20, 큰따옴표는 %22로만 바꾸고 한글·숫자·기호는 그대로 둡니다.\n'+
         '\n[기사 또는 데이터]\n';
     var PROMPT_TAIL =
         '\n\n---\n위 지침에 따라 아래 기사(또는 데이터)로 그래픽 JSON을 만들어 주세요.\n\n[기사 또는 데이터]\n';
@@ -1540,6 +1541,10 @@
                 try { return decodeURIComponent(m); } catch (e) { return m; }
             }));
         });
+        // 두 번 인코딩된 링크(%257B…)는 한 번 더 푼다
+        out.slice().forEach(function (t) {
+            if (/^%7B|%22/i.test(t)) { try { out.push(decodeURIComponent(t)); } catch (e) {} }
+        });
         tries = out;
         for (var i = 0; i < tries.length; i++) {
             try { return extractJSON(tries[i]); } catch (e) {}
@@ -1547,10 +1552,17 @@
         return null;
     }
     async function loadHashJSON() {
-        var m = location.hash.match(/^#(?:json|j)=([\s\S]+)$/);
-        if (!m) return false;
-        var spec = decodeHashJSON(m[1]);
-        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        var m = location.hash.match(/^#(?:json|j)=([\s\S]+)$/),
+            q = location.search.match(/[?&](?:json|j)=([^&]*(?:&(?!(?:example|tour|ga)=)[^&]*)*)/);
+        if (!m && !q) return false;
+        var spec = decodeHashJSON(m ? m[1] : q[1]);
+        try {
+            var clean = new URL(location.href);
+            clean.hash = '';
+            clean.searchParams.delete('json');
+            clean.searchParams.delete('j');
+            history.replaceState(null, '', clean.pathname + clean.search);
+        } catch (e) {}
         if (!spec) {
             track('json_link', { ok: 'no' });
             toast('링크에 담긴 JSON을 읽지 못했습니다. AI 답변의 JSON을 복사해 붙여넣어 주세요.');
