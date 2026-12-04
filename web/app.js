@@ -204,9 +204,8 @@
     }
     function fit() {
         var sz = outSize();
-        sizeEl.textContent = sz
-            ? '저장 크기 가로 ' + sz.w.toLocaleString() + 'px × 세로 ' + sz.h.toLocaleString() + 'px'
-            : '';
+        if (!sz) sizeEl.textContent = '';
+        else if (sz.w) sizeEl.textContent = 'W' + sz.w + ' × H' + sz.h; // 저장 크기(px). 미리보기가 숨겨져 0으로 잴 때는 그대로 둔다
         var fig = scaler.parentElement,
             frame = mount.firstElementChild;
         if (fig.clientWidth === 0) return; // 모바일 입력 탭에서 숨겨진 미리보기
