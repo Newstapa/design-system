@@ -33,6 +33,7 @@ JSON을 링크에 담아 주면 기자가 링크를 누르는 것만으로 Tapa 
 - 답변 맨 끝에 `[Tapa Chart에서 그래픽 열기](링크)` 형태로 한 줄 넣고, 바로 아래에 "링크가 열리지 않으면 위 JSON을 복사해 Tapa Chart에 붙여넣으세요(페이지 어디서든 ⌘V)."를 덧붙입니다.
 - JSON 코드 블록은 링크가 있어도 항상 함께 줍니다.
 - 이미지 유형(`image`)과 사진이 들어간 대화(`people[].photo`)는 링크를 만들지 않습니다(사진은 Tapa Chart에서 넣습니다).
+- **Gemini는 링크를 만들지 않습니다.** Gemini 화면에서는 직접 만든 링크가 구글 검색으로 바뀌어 열리지 않습니다. 링크 자리에 이 한 줄만 씁니다: "위 JSON을 복사한 뒤 [Tapa Chart](https://newstapa.github.io/design-system/web/)를 열고 아무 곳에서나 ⌘V(Ctrl+V)를 누르세요." 
 
 ## type 고르기
 
