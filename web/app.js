@@ -1055,7 +1055,26 @@
         var request = ++exampleRequest, select = $('example');
         function restoreSelection() { select.value = select.dataset.loaded || ''; }
         if (fromAddress && name === (select.dataset.loaded || '')) { restoreSelection(); return; }
-        if (!name && !fromAddress) { restoreSelection(); return; }
+        if (!name && !fromAddress) {
+            // '불러오기'를 고르면 JSON 칸을 비우고 처음 화면으로
+            exampleRequest++;
+            select.dataset.loaded = '';
+            select.value = '';
+            imageMode = false;
+            clearTimeout(timer);
+            pendingPaste = false;
+            specEl.value = '';
+            try {
+                var url = new URL(location.href);
+                if (url.searchParams.has('example')) {
+                    url.searchParams.delete('example');
+                    history.pushState(null, '', url.href);
+                }
+            } catch (e) {}
+            await render();
+            track('example_clear');
+            return;
+        }
         var before = specEl.value;
         var text = '';
         if (name && name !== 'image') {
