@@ -22,15 +22,11 @@
     ];
     var SPEC_URL = 'https://raw.githubusercontent.com/Newstapa/design-system/main/for-ai/json-spec.md';
     var OPEN_URL = 'https://newstapa.github.io/design-system/web/#json=';
+    // 복사되는 요청문은 짧게. 링크 만드는 방법 등 자세한 내용은 지침(json-spec.md)의 '그래픽 열기 링크'에 있다.
     var SHORT_PROMPT =
-        '아래 주소의 뉴스타파 그래픽 지침을 읽고, 그 형식에 맞는 JSON을 만들어 주세요.\n' +
+        '아래 지침을 읽고, JSON과 지침의 \'그래픽 열기\' 링크를 만들어 주세요.\n' +
         SPEC_URL +
-        '\n\n' +
-        'JSON을 준 다음, 답변 맨 끝에 [Tapa Chart에서 그래픽 열기](링크) 한 줄을 꼭 붙여 주세요.\n' +
-        '링크 = ' + OPEN_URL + ' 뒤에 JSON을 한 줄로 줄여 URL 인코딩한 값\n' +
-        '- 코드를 실행할 수 있으면 코드로 만듭니다 (Python: urllib.parse.quote(json.dumps(spec, ensure_ascii=False, separators=(",", ":")), safe=""))\n' +
-        '- 코드를 실행할 수 없으면 직접 바꿉니다: 띄어쓰기 %20, 큰따옴표 %22, 괄호 ( ) → %28 %29, 대괄호 [ ] → %5B %5D, 중괄호 { } → %7B %7D. 줄바꿈은 없애고 한글·숫자는 그대로 둡니다. 괄호를 그대로 두면 링크가 중간에 끊깁니다.\n'+
-        '\n[기사 또는 데이터]\n';
+        '\n\n[기사 또는 데이터]\n';
     var PROMPT_TAIL =
         '\n\n---\n위 지침에 따라 아래 기사(또는 데이터)로 그래픽 JSON을 만들어 주세요.\n\n[기사 또는 데이터]\n';
 
