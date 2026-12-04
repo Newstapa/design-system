@@ -24,7 +24,7 @@
     var OPEN_URL = 'https://newstapa.github.io/design-system/web/#json=';
     // 복사되는 요청문은 짧게. 링크 만드는 방법 등 자세한 내용은 지침(json-spec.md)의 '그래픽 열기 링크'에 있다.
     var SHORT_PROMPT =
-        '아래 지침을 읽고, JSON과 지침의 \'그래픽 열기\' 링크를 만들어 주세요.\n' +
+        '아래 지침을 읽고, JSON과 지침의 \'그래픽 열기\' 링크를 만들어 주세요. (Gemini는 링크 없이 JSON만)\n' +
         SPEC_URL +
         '\n\n[기사 또는 데이터]\n';
     var PROMPT_TAIL =
